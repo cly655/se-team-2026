@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}用户管理 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>用户管理</h1>
+    <p>查看系统内的学生、教师与管理员账号。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">返回后台</a>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>用户名</th><th>姓名</th><th>角色</th><th>班级</th><th>注册时间</th></tr></thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.id }}</td>
+        <td>{{ user.username }}</td>
+        <td>{{ user.real_name }}</td>
+        <td>
+          {% if user.role == 'admin' %}<span class="badge badge-red">管理员</span>
+          {% elif user.role == 'teacher' %}<span class="badge badge-amber">教师</span>
+          {% else %}<span class="badge">学生</span>{% endif %}
+        </td>
+        <td>{{ user.class_name or '-' }}</td>
+        <td>{{ user.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

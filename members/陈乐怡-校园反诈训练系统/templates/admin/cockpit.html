@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}教师数据驾驶舱 · 校园反诈训练营{% endblock %}
+{% block content %}
+<style>
+  .cockpit {
+    background: radial-gradient(circle at 15% 5%, #2d2452 0%, #17142b 45%, #0f1b2b 100%);
+    color: #f4f0ff; border-radius: 28px; padding: 24px; box-shadow: 0 24px 60px rgba(23, 20, 43, .35);
+    position: relative; overflow: hidden;
+  }
+  .cockpit::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 38px 38px; pointer-events: none; }
+  .cockpit > * { position: relative; }
+  .ck-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .ck-kicker { font-size: 11px; letter-spacing: .22em; color: #9d8df5; font-weight: 800; }
+  .ck-head h2 { margin: 4px 0 0; font-size: 24px; color: #fff; }
+  .ck-live { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(77, 201, 176, .12); border: 1px solid rgba(77, 201, 176, .35); color: #8bf0da; font-size: 13px; font-weight: 700; }
+  .ck-live i { width: 8px; height: 8px; border-radius: 50%; background: #4dc9b0; box-shadow: 0 0 0 4px rgba(77, 201, 176, .18); animation: ckPulse 1.8s infinite; }
+  @keyframes ckPulse { 50% { box-shadow: 0 0 0 8px rgba(77, 201, 176, .02); } }
+  .ck-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .ck-kpi { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.09); border-radius: 18px; padding: 14px 16px; }
+  .ck-kpi span { display: block; font-size: 12px; color: #b4a9d6; font-weight: 600; }
+  .ck-kpi strong { display: block; font-size: 28px; line-height: 1.25; margin-top: 4px; background: linear-gradient(135deg, #ffd1e3, #b8a8ff 55%, #7ee8d3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ck-kpi small { display: block; font-size: 11px; color: #8c82ad; margin-top: 3px; }
+  .ck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ck-panel { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); border-radius: 20px; padding: 16px 18px; min-width: 0; }
+  .ck-panel.ck-wide { grid-column: 1 / -1; }
+  .ck-panel h3 { margin: 0 0 12px; font-size: 15px; color: #e9e4ff; font-weight: 800; }
+  .ck-panel canvas { width: 100%; display: block; }
+  .ck-advice { margin: 0; padding-left: 20px; line-height: 2; color: #d8d0f0; font-size: 14px; }
+  .ck-heat-scroll { overflow-x: auto; padding-bottom: 4px; }
+  .ck-heat { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 720px; }
+  .ck-heat th { color: #b4a9d6; font-size: 11px; font-weight: 600; padding: 4px 6px; text-align: center; white-space: nowrap; }
+  .ck-heat th.row-head { text-align: left; color: #e9e4ff; max-width: 150px; white-space: normal; }
+  .ck-heat td { border-radius: 8px; text-align: center; font-size: 12px; font-weight: 800; padding: 8px 4px; min-width: 44px; }
+  .ck-risky-item { margin-bottom: 12px; }
+  .ck-risky-item .t { font-size: 12px; color: #d8d0f0; line-height: 1.5; margin-bottom: 4px; }
+  .ck-risky-item .t b { color: #ffd38a; }
+  .ck-risky-bar { display: flex; align-items: center; gap: 8px; }
+  .ck-risky-bar i { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #ff7aa8, #ffbe6b); display: block; }
+  .ck-risky-bar span { font-size: 12px; color: #ffd38a; font-weight: 800; white-space: nowrap; }
+  .ck-weak-row { display: grid; grid-template-columns: 1.2fr .8fr .6fr .6fr .7fr; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed rgba(255,255,255,.08); font-size: 12px; color: #d8d0f0; }
+  .ck-weak-row:last-child { border-bottom: none; }
+  .ck-weak-row strong { color: #fff; }
+  .ck-weak-row .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px; text-align: center; }
+  .ck-pill-red { background: rgba(232, 72, 95, .2); color: #ff96a5; }
+  .ck-pill-amber { background: rgba(240, 162, 58, .2); color: #ffd08a; }
+  .ck-pill-green { background: rgba(57, 181, 148, .2); color: #8bf0da; }
+  .ck-pill-gray { background: rgba(255,255,255,.1); color: #b4a9d6; }
+  .ck-empty { color: #8c82ad; font-size: 13px; padding: 12px 0; }
+  .ck-select { padding: 9px 12px; border-radius: 12px; border: 2px solid #e6dcff; font: inherit; background: #fff; color: #4b3a44; font-weight: 600; }
+  @media (max-width: 1080px) { .ck-kpis { grid-template-columns: repeat(3, 1fr); } .ck-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .ck-kpis { grid-template-columns: repeat(2, 1fr); } }
+  @media print { .topbar, .mascot-widget, .page-head .hero-actions { display: none !important; } .cockpit { box-shadow: none; } }
+</style>
+<div class="page-head">
+  <div>
+    <h1>教师数据驾驶舱</h1>
+    <p>实时聚合班级训练、测验、挑战与高风险选择数据，辅助课堂讲评与精准干预。</p>
+  </div>
+  <div class="hero-actions" style="margin: 0;">
+    {% if current_user.role == 'admin' %}
+    <form method="get">
+      <select name="class" class="ck-select" onchange="this.form.submit()">
+        <option value="">全部班级</option>
+        {% for name in data.classes %}
+        <option value="{{ name }}" {{ 'selected' if data.selected_class == name else '' }}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% elif data.classes|length > 1 %}
+    <form method="get">
+      <select name="class" class="ck-select" onchange="this.form.submit()">
+        {% for name in data.classes %}
+        <option value="{{ name }}" {{ 'selected' if data.selected_class == name else '' }}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% endif %}
+    <button class="btn btn-outline" type="button" onclick="window.print()">打印诊断报告</button>
+    <a class="btn btn-outline" href="{{ url_for('admin.class_applications') }}">入班审批</a>
+  </div>
+</div>
+
+<div class="cockpit" id="cockpit">
+  <div class="ck-head">
+    <div>
+      <span class="ck-kicker">TEACHING COMMAND CENTER</span>
+      <h2>{{ data.class_name }} · 班级反诈训练态势</h2>
+    </div>
+    <span class="ck-live"><i></i> 实时聚合 {{ data.overview.student_count }} 名学生</span>
+  </div>
+
+  <div class="ck-kpis">
+    <div class="ck-kpi"><span>学生总数</span><strong>{{ data.overview.student_count }}</strong><small>已训练 {{ data.overview.trained_students }} 人</small></div>
+    <div class="ck-kpi"><span>完成训练</span><strong>{{ data.overview.training_count }}</strong><small>次</small></div>
+    <div class="ck-kpi"><span>平均成绩</span><strong>{{ data.overview.avg_score }}</strong><small>分</small></div>
+    <div class="ck-kpi"><span>及格率</span><strong>{{ data.overview.pass_rate }}%</strong><small>优秀率 {{ data.overview.excellent_rate }}%</small></div>
+    <div class="ck-kpi"><span>测验平均分</span><strong>{{ data.overview.quiz_avg }}</strong><small>{{ data.overview.quiz_count }} 次测验</small></div>
+    <div class="ck-kpi"><span>情景挑战</span><strong>{{ data.overview.challenge_count }}</strong><small>次完成</small></div>
+  </div>
+
+  <div class="ck-grid">
+    <section class="ck-panel"><h3>各诈骗类型平均分</h3><canvas id="ckBar" height="240"></canvas></section>
+    <section class="ck-panel"><h3>近 7 天训练趋势</h3><canvas id="ckTrend" height="240"></canvas></section>
+    <section class="ck-panel ck-wide"><h3>班级 × 诈骗类型 平均分热力图</h3><div class="ck-heat-scroll" id="ckHeatmap"></div></section>
+    <section class="ck-panel"><h3>高频高风险选项</h3><div id="ckRisky"></div></section>
+    <section class="ck-panel"><h3>重点关注学生</h3><div id="ckWeak"></div></section>
+    <section class="ck-panel ck-wide"><h3>系统诊断建议</h3><ul class="ck-advice">{% for line in data.advice %}<li>{{ line }}</li>{% endfor %}</ul></section>
+  </div>
+</div>
+<script id="cockpitData" type="application/json">{{ data|tojson }}</script>
+<script src="{{ url_for('static', filename='js/cockpit.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,56 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #F8FAFC
+  BorderColor #2563EB
+  FontColor #14213D
+}
+skinparam database {
+  BackgroundColor #F0FDFA
+  BorderColor #0EA5A4
+}
+
+actor "学生" as S
+actor "教师 / 管理员" as T
+
+rectangle "P1\n身份认证" as P1
+rectangle "P2\n情景训练" as P2
+rectangle "P3\n成绩评定" as P3
+rectangle "P4\n统计分析" as P4
+rectangle "P5\n内容管理" as P5
+rectangle "P6\n知识测验" as P6
+rectangle "P7\n学习互动与激励" as P7
+
+database "D1 用户表" as D1
+database "D2 情景剧本" as D2
+database "D3 训练记录" as D3
+database "D4 知识库" as D4
+database "D5 题库与测验记录" as D5
+database "D6 收藏/评价/公告" as D6
+
+S --> P1 : 账号 / 密码
+P1 --> D1 : 用户信息
+P1 --> S : 身份凭证
+S --> P2 : 情景选择 / 决策
+P2 --> D2 : 读取剧本
+P2 --> P3 : 答题记录
+P3 --> D3 : 成绩 / 等级
+S --> P4 : 查询请求
+P4 --> D3 : 读取训练记录
+P4 --> S : 统计报告
+S --> P6 : 提交答卷
+P6 --> D5 : 抽题 / 记录成绩
+P6 --> S : 得分与解析
+S --> P7 : 收藏 / 评价 / 成就
+P7 --> D6 : 互动数据
+P7 --> S : 徽章 / 证书 / 排行
+T --> P5 : 管理指令
+P5 --> D2 : 维护剧本
+P5 --> D4 : 维护知识
+P5 --> D6 : 维护公告
+P4 --> T : 班级统计
+@enduml

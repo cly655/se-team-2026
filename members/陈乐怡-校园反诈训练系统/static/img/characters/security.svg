@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="256" height="256" fill="none">
+  <!-- 戴薄荷绿保安帽的小熊 -->
+  <ellipse cx="256" cy="406" rx="118" ry="92" fill="#e8b88a"/>
+  <ellipse cx="256" cy="432" rx="72" ry="56" fill="#fff3e2"/>
+  <ellipse cx="192" cy="482" rx="38" ry="22" fill="#d9a476"/>
+  <ellipse cx="320" cy="482" rx="38" ry="22" fill="#d9a476"/>
+
+  <!-- 圆耳朵 -->
+  <circle cx="130" cy="146" r="48" fill="#e8b88a"/>
+  <circle cx="130" cy="146" r="26" fill="#ffc4d6"/>
+  <circle cx="382" cy="146" r="48" fill="#e8b88a"/>
+  <circle cx="382" cy="146" r="26" fill="#ffc4d6"/>
+
+  <ellipse cx="256" cy="244" rx="150" ry="124" fill="#e8b88a"/>
+
+  <!-- 薄荷绿保安帽 -->
+  <path d="M150 158 Q 156 76 256 64 Q 356 76 362 158 Z" fill="#6fd6c0"/>
+  <path d="M198 116 Q 224 90 264 86" stroke="#a8f0e2" stroke-width="10" stroke-linecap="round" opacity=".9"/>
+  <rect x="144" y="140" width="224" height="40" rx="20" fill="#55c4ad"/>
+  <ellipse cx="256" cy="186" rx="146" ry="28" fill="#48b7a0"/>
+  <circle cx="256" cy="124" r="24" fill="#ffd35c" stroke="#ffb830" stroke-width="6"/>
+  <path d="M256 109 L259.8 118.7 L270.2 119.5 L262.1 126.2 L264.7 136.5 L256 130.9 L247.3 136.5 L249.9 126.2 L241.8 119.5 L252.2 118.7 Z" fill="#fff"/>
+
+  <!-- 脸部 -->
+  <ellipse cx="190" cy="258" rx="24" ry="29" fill="#4b3a44"/>
+  <circle cx="183" cy="247" r="9" fill="#fff"/>
+  <ellipse cx="322" cy="258" rx="24" ry="29" fill="#4b3a44"/>
+  <circle cx="315" cy="247" r="9" fill="#fff"/>
+  <ellipse cx="126" cy="302" rx="28" ry="16" fill="#ffb3c7" opacity=".8"/>
+  <ellipse cx="386" cy="302" rx="28" ry="16" fill="#ffb3c7" opacity=".8"/>
+
+  <ellipse cx="256" cy="302" rx="64" ry="44" fill="#fff3e2"/>
+  <ellipse cx="256" cy="288" rx="15" ry="11" fill="#6b4a3f"/>
+  <path d="M256 300 L256 310 M256 310 Q 242 324 226 314 M256 310 Q 270 324 286 314" stroke="#7a5c66" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- 挥挥爪 -->
+  <g transform="rotate(30 424 356)">
+    <ellipse cx="424" cy="356" rx="30" ry="46" fill="#e8b88a"/>
+    <ellipse cx="424" cy="364" rx="13" ry="11" fill="#ffc4d6"/>
+    <circle cx="409" cy="338" r="5.5" fill="#ffc4d6"/>
+    <circle cx="424" cy="332" r="5.5" fill="#ffc4d6"/>
+    <circle cx="439" cy="338" r="5.5" fill="#ffc4d6"/>
+  </g>
+
+  <!-- 胸前小徽章 -->
+  <circle cx="310" cy="408" r="20" fill="#ffd35c" stroke="#ffb830" stroke-width="5"/>
+  <path d="M301 408 l 7 7 12 -14" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M64 108 l 6 13 13 6 -13 6 -6 13 -6 -13 -13 -6 13 -6 z" fill="#ff9ebb"/>
+  <path d="M446 100 l 4.5 10 10 4.5 -10 4.5 -4.5 10 -4.5 -10 -10 -4.5 10 -4.5 z" fill="#ffd35c"/>
+</svg>

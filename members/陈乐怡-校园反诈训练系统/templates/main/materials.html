@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block title %}素材共创工坊 · 校园反诈训练营{% endblock %}
+{% block content %}
+<style>
+  .mat-layout { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; align-items: start; }
+  .mat-form textarea { width: 100%; box-sizing: border-box; min-height: 88px; padding: 11px 13px; border: 2px solid #ffdbe8; border-radius: 14px; font: inherit; background: #fffafc; color: #4b3a44; resize: vertical; }
+  .mat-form input[type="file"] { width: 100%; padding: 9px 10px; border: 2px dashed #ffd0e2; border-radius: 14px; background: #fffafc; font: inherit; font-size: 13px; }
+  .mat-filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .mat-filter .field { margin: 0; min-width: 130px; }
+  .mat-filter select, .mat-filter input { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 12px; border: 2px solid #ffdbe8; font: inherit; background: #fffafc; }
+  .mat-tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .mat-tag-row a { padding: 3px 10px; border-radius: 999px; background: #f5efff; color: #6b4aa0; font-size: 12px; font-weight: 700; text-decoration: none; }
+  .mat-tag-row a.active { background: #6b4aa0; color: #fff; }
+  .mat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .mat-card { display: flex; flex-direction: column; border-radius: 20px; background: #fffdfd; border: 2px solid #f3e5ee; overflow: hidden; box-shadow: 0 8px 22px rgba(190, 130, 160, .1); }
+  .mat-preview { height: 150px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #fff1f7, #f4efff); color: #9b7c8b; font-weight: 800; font-size: 15px; overflow: hidden; }
+  .mat-preview img { width: 100%; height: 100%; object-fit: cover; }
+  button.mat-preview { width: 100%; border: none; padding: 0; cursor: zoom-in; font: inherit; }
+  .img-lightbox { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(38, 22, 34, .62); backdrop-filter: blur(4px); }
+  .img-lightbox.open { display: flex; }
+  .img-lightbox-card { width: min(980px, 94vw); max-height: 92vh; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border-radius: 22px; background: #fffdfd; border: 3px solid #fff; box-shadow: 0 30px 70px rgba(30, 10, 25, .4); }
+  .img-lightbox-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .img-lightbox-head strong { font-size: 16px; color: #57394f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .img-lightbox-close { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; border: 2px solid #ffd3e3; background: #fff; color: #a34169; font-size: 22px; line-height: 1; cursor: pointer; font-weight: 800; }
+  .img-lightbox-close:hover { background: #fff0f6; }
+  .img-lightbox-body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: auto; border-radius: 14px; background: repeating-conic-gradient(#f7f1f5 0% 25%, #fff 0% 50%) 50% / 18px 18px; }
+  .img-lightbox-body img { max-width: 100%; max-height: 70vh; display: block; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 22px rgba(90, 50, 75, .18); }
+  .img-lightbox-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 640px) { .img-lightbox { padding: 10px; } .img-lightbox-body img { max-height: 62vh; } }
+  .mat-preview.is-text { padding: 14px; font-size: 12.5px; font-weight: 600; line-height: 1.7; text-align: left; align-items: flex-start; justify-content: flex-start; overflow: hidden; }
+  .mat-body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .mat-body h3 { margin: 0; font-size: 16px; color: #5c3b50; }
+  .mat-body p { margin: 0; font-size: 12.5px; color: #806777; line-height: 1.65; }
+  .mat-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mat-tags span { padding: 2px 8px; border-radius: 999px; background: #fff0f6; color: #b24d76; font-size: 11px; font-weight: 700; }
+  @media (max-width: 900px) { .mat-layout { grid-template-columns: 1fr; } }
+</style>
+<div class="page-head">
+  <div>
+    <h1>素材共创工坊</h1>
+    <p>上传反诈海报、配图、活动文案或文档素材：系统自动提取文本与关键词、识别诈骗分类，审核通过后可按分类/标签检索，并一键打包成活动素材包。</p>
+  </div>
+  <div class="hero-actions" style="margin: 0; flex-wrap: wrap;">
+    <a class="btn btn-solid" href="{{ url_for('learning.material_studio') }}">进入创作工坊（可画式画布）</a>
+    {% if current_user.role in ('teacher', 'admin') %}
+    <a class="btn btn-outline" href="{{ url_for('admin.materials_admin') }}">素材审核</a>
+    {% endif %}
+    <a class="btn btn-outline" href="{{ url_for('learning.material_pack', category=selected.category, tag=selected.tag, q=selected.q, group=selected.group) }}">导出素材包 ZIP</a>
+  </div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom: 18px;">
+  <div class="card stat-card"><span class="stat-label">已通过素材</span><span class="stat-value">{{ total_approved }}</span><span class="stat-note">可用于活动海报与宣传</span></div>
+  <div class="card stat-card"><span class="stat-label">海报</span><span class="stat-value">{{ group_counts['海报'] }}</span><span class="stat-note">成品海报 / 设计稿</span></div>
+  <div class="card stat-card"><span class="stat-label">素材（透明底贴纸等）</span><span class="stat-value">{{ group_counts['素材'] }}</span><span class="stat-note">可拖进创作工坊组合</span></div>
+  <div class="card stat-card"><span class="stat-label">我的提交</span><span class="stat-value">{{ my_items|length }}</span><span class="stat-note">待审核素材需老师/管理员通过</span></div>
+</div>
+
+<div class="mat-layout">
+  <section class="card mat-form">
+    <h2 style="margin-top: 0;">上传 / 提交素材</h2>
+    <form method="post" action="{{ url_for('learning.material_submit') }}" enctype="multipart/form-data">
+      <div class="grid grid-2" style="gap: 12px;">
+        <div class="field">
+          <label for="mat_title">素材标题 <span style="color: #e85d8a;">*</span></label>
+          <input id="mat_title" name="title" required maxlength="60" placeholder="例如：刷单返利主题海报">
+        </div>
+        <div class="field">
+          <label for="mat_category">反诈分类</label>
+          <select id="mat_category" name="category" style="width: 100%; padding: 11px 12px; border-radius: 12px; border: 2px solid #ffdbe8; font: inherit; background: #fffafc;">
+            <option value="">自动识别</option>
+            {% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-2" style="gap: 12px;">
+        <div class="field">
+          <label for="mat_tags">标签（选填，逗号或空格分隔）</label>
+          <input id="mat_tags" name="tags" maxlength="80" placeholder="例如：海报、刷单返利、迎新活动">
+        </div>
+        <div class="field">
+          <label for="mat_group">素材分组</label>
+          <select id="mat_group" name="group_name" style="width: 100%; padding: 11px 12px; border-radius: 12px; border: 2px solid #ffdbe8; font: inherit; background: #fffafc;">
+            <option value="">自动识别（透明图=素材 / 其他图=海报）</option>
+            {% for g in groups %}<option value="{{ g }}">{{ g }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="mat_content">文案 / 说明（选填，也可直接提交纯文案素材）</label>
+        <textarea id="mat_content" name="content" maxlength="2000" placeholder="例如：凡是要求先垫付本金的兼职都是诈骗！"></textarea>
+      </div>
+      <div class="field">
+        <label for="mat_file">上传文件（选填：png / jpg / gif / webp / txt / md / docx，最大 5MB）</label>
+        <input id="mat_file" name="file" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.txt,.md,.docx">
+      </div>
+      <div class="form-actions">
+        <span class="form-hint">系统会自动提取图片尺寸、文档文本和反诈关键词，提交后进入审核。</span>
+        <button class="btn btn-solid" type="submit">提交素材</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">筛选素材</h2>
+    <form method="get" class="mat-filter">
+      <div class="field">
+        <label for="mat_q">关键词</label>
+        <input id="mat_q" name="q" value="{{ selected.q }}" placeholder="标题 / 文案 / 标签">
+      </div>
+      <div class="field">
+        <label for="mat_cat">分类</label>
+        <select id="mat_cat" name="category">
+          <option value="">全部分类</option>
+          {% for cat in categories %}<option value="{{ cat }}" {{ 'selected' if selected.category == cat else '' }}>{{ cat }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="mat_group_filter">分组</label>
+        <select id="mat_group_filter" name="group">
+          <option value="">全部分组</option>
+          {% for g in groups %}<option value="{{ g }}" {{ 'selected' if selected.group == g else '' }}>{{ g }}（{{ group_counts[g] }}）</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="mat_kind">文件类型</label>
+        <select id="mat_kind" name="kind">
+          <option value="">全部类型</option>
+          {% for key, label in kinds.items() %}<option value="{{ key }}" {{ 'selected' if selected.kind == key else '' }}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-solid btn-sm" type="submit">筛选</button>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('learning.material_gallery') }}">清空</a>
+    </form>
+    {% if popular_tags %}
+    <div class="mat-tag-row">
+      {% for tag_name in popular_tags %}
+      <a class="{{ 'active' if selected.tag == tag_name else '' }}" href="{{ url_for('learning.material_gallery', tag=tag_name, category=selected.category, kind=selected.kind, q=selected.q, group=selected.group) }}"># {{ tag_name }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <p class="stat-note" style="margin: 12px 0 0;">当前筛选下共 {{ items|length }} 个素材，点击右上角「导出素材包 ZIP」可下载清单 + 文件 + 文案合集。</p>
+  </section>
+</div>
+
+<div class="section-title"><h2>素材库（{{ items|length }}）</h2><span class="stat-note">审核通过的素材对所有同学开放</span></div>
+{% if items %}
+<div class="mat-grid">
+  {% for item in items %}
+  <article class="mat-card">
+    {% if item.kind == 'image' %}
+    <button type="button" class="mat-preview js-view-image"
+            data-src="{{ url_for('learning.material_file', material_id=item.id) }}"
+            data-title="{{ item.title }}"
+            data-download="{{ url_for('learning.material_download', material_id=item.id) }}"
+            title="点击查看原图">
+      <img src="{{ url_for('learning.material_file', material_id=item.id) }}" alt="{{ item.title }}" loading="lazy">
+    </button>
+    {% else %}
+    <div class="mat-preview is-text">{{ (item.extracted_text or item.content or '（暂无文本内容）')[:150] }}</div>
+    {% endif %}
+    <div class="mat-body">
+      <div class="badge-row" style="margin: 0;">
+        <span class="badge {{ 'badge-amber' if item.group_name == '海报' else ('badge-green' if item.group_name == '素材' else '') }}">{{ item.group_name }}</span>
+        <span class="badge badge-gray">{{ item.kind_label }}</span>
+        <span class="badge badge-gray">{{ item.category }}</span>
+      </div>
+      <h3>{{ item.title }}</h3>
+      {% if item.keywords %}
+      <div class="mat-tags">{% for kw in item.keywords %}<span># {{ kw }}</span>{% endfor %}</div>
+      {% endif %}
+      {% if item.kind == 'image' and item.meta.width %}
+      <p>尺寸：{{ item.meta.width }} × {{ item.meta.height }} px · {{ (item.size / 1024)|round(1) }} KB</p>
+      {% elif item.content %}
+      <p>{{ item.content[:90] }}{% if item.content|length > 90 %}…{% endif %}</p>
+      {% endif %}
+      <p class="stat-note" style="margin-top: auto;">{{ item.uploader_name or '同学' }} · {{ item.created_at }}</p>
+      <div class="hero-actions" style="margin: 0;">
+        {% if item.filename %}
+        <a class="btn btn-outline btn-sm" href="{{ url_for('learning.material_download', material_id=item.id) }}">下载原文件</a>
+        {% endif %}
+        {% if item.kind == 'image' %}
+        <button type="button" class="btn btn-outline btn-sm js-view-image"
+                data-src="{{ url_for('learning.material_file', material_id=item.id) }}"
+                data-title="{{ item.title }}"
+                data-download="{{ url_for('learning.material_download', material_id=item.id) }}">查看原图</button>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">当前筛选条件下没有已通过的素材，换个关键词试试，或上传第一份素材吧。</div>
+{% endif %}
+
+<div class="section-title"><h2>我的提交</h2></div>
+<section class="card">
+  {% if my_items %}
+  <div class="table-wrap" style="box-shadow: none;">
+    <table>
+      <thead><tr><th>标题</th><th>分组</th><th>类型</th><th>分类</th><th>状态</th><th>审核信息</th><th>时间</th></tr></thead>
+      <tbody>
+        {% for item in my_items %}
+        <tr>
+          <td>{{ item.title }}</td>
+          <td>{{ item.group_name }}</td>
+          <td>{{ item.kind_label }}</td>
+          <td>{{ item.category }}</td>
+          <td><span class="badge {{ 'badge-amber' if item.status == 'pending' else ('badge-green' if item.status == 'approved' else 'badge-red') }}">{{ {'pending': '待审核', 'approved': '已通过', 'rejected': '已驳回'}.get(item.status, item.status) }}</span></td>
+          <td>{{ item.review_note or '—' }}</td>
+          <td>{{ item.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">你还没有提交过素材，上传一张海报或写一段文案试试吧。</div>
+  {% endif %}
+</section>
+
+<div class="img-lightbox" id="imgLightbox" aria-hidden="true">
+  <div class="img-lightbox-card" role="dialog" aria-modal="true" aria-label="原图预览">
+    <div class="img-lightbox-head">
+      <strong id="imgLightboxTitle">原图预览</strong>
+      <button type="button" class="img-lightbox-close" id="imgLightboxClose" aria-label="关闭原图预览">×</button>
+    </div>
+    <div class="img-lightbox-body">
+      <img id="imgLightboxPic" src="" alt="">
+    </div>
+    <div class="img-lightbox-foot">
+      <span class="stat-note">点击空白处、按 Esc 或点右上角 × 均可关闭</span>
+      <div class="hero-actions" style="margin: 0;">
+        <a class="btn btn-solid btn-sm" id="imgLightboxDownload" href="#">下载原文件</a>
+        <button type="button" class="btn btn-outline btn-sm" id="imgLightboxCloseBtn">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById("imgLightbox");
+  var pic = document.getElementById("imgLightboxPic");
+  var title = document.getElementById("imgLightboxTitle");
+  var download = document.getElementById("imgLightboxDownload");
+  if (!box || !pic) return;
+  function openLightbox(btn) {
+    pic.src = btn.getAttribute("data-src") || "";
+    pic.alt = btn.getAttribute("data-title") || "原图";
+    title.textContent = btn.getAttribute("data-title") || "原图预览";
+    download.href = btn.getAttribute("data-download") || "#";
+    box.classList.add("open");
+    box.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+  function closeLightbox() {
+    box.classList.remove("open");
+    box.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    pic.removeAttribute("src");
+  }
+  document.querySelectorAll(".js-view-image").forEach(function (btn) {
+    btn.addEventListener("click", function (event) {
+      event.preventDefault();
+      openLightbox(btn);
+    });
+  });
+  document.getElementById("imgLightboxClose").addEventListener("click", closeLightbox);
+  document.getElementById("imgLightboxCloseBtn").addEventListener("click", closeLightbox);
+  box.addEventListener("click", function (event) {
+    if (event.target === box) closeLightbox();
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && box.classList.contains("open")) closeLightbox();
+  });
+})();
+</script>
+{% endblock %}

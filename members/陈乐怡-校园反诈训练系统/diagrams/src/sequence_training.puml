@@ -1,0 +1,55 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #EFF6FF
+  BorderColor #2563EB
+  FontColor #14213D
+}
+skinparam database {
+  BackgroundColor #F0FDFA
+  BorderColor #0EA5A4
+}
+
+actor "学生" as S
+participant "浏览器页面" as UI
+participant "训练路由\nTrainingRoute" as R
+participant "情景训练服务\nScenarioService" as SV
+participant "评分引擎\nScoreEngine" as E
+database "SQLite 数据库" as DB
+
+S -> UI : 点击“开始训练”
+UI -> R : POST /training/start/{scenarioId}
+R -> SV : start_training(userId, scenarioId)
+SV -> DB : 查询情景与起始节点
+DB --> SV : 情景数据
+SV -> DB : 插入训练记录（ongoing）
+DB --> SV : recordId
+SV --> R : recordId
+R --> UI : 302 /training/{recordId}
+
+loop 每个剧情节点
+  S -> UI : 选择一个选项
+  UI -> R : POST /training/{id}/choose
+  R -> SV : submit_option(recordId, optionId, userId)
+  SV -> DB : 校验记录、节点与选项
+  DB --> SV : 校验结果
+  alt 到达结局节点
+    SV -> E : normalize_score(points, decisions)
+    E --> SV : score
+    SV -> E : grade(score)
+    E --> SV : level
+    SV -> DB : 更新记录为 finished 并写入答案
+    SV --> R : finished = true
+    R --> UI : 302 结果页
+  else 未到达结局
+    SV -> DB : 更新当前节点并写入答案
+    SV --> R : finished = false
+    R --> UI : 302 继续训练
+  end
+end
+
+S -> UI : 查看成绩、等级与建议
+@enduml

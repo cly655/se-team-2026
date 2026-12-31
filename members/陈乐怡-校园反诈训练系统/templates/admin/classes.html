@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}{{ '班级管理' if current_user.role == 'teacher' else '全部班级' }} · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ '我的班级' if current_user.role == 'teacher' else '全部班级' }}</h1>
+    {% if current_user.role == 'teacher' %}
+    <p>在这里创建班级并分享班级码；一个教师账号可以创建多个班级，学生凭班级码直接加入，或搜索班级提交申请后由你审批。</p>
+    {% else %}
+    <p>查看所有教师创建的班级、班级码与成员情况。</p>
+    {% endif %}
+  </div>
+  <div class="hero-actions" style="margin: 0;">
+    <a class="btn btn-outline" href="{{ url_for('admin.class_applications') }}">入班审批{% if pending_class_count %}（{{ pending_class_count }}）{% endif %}</a>
+    {% if current_user.role == 'admin' %}
+    <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">返回后台</a>
+    {% else %}
+    <a class="btn btn-outline" href="{{ url_for('main.profile') }}">个人中心</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if current_user.role == 'teacher' %}
+<div class="result-grid">
+  <section class="card">
+    <h2 style="margin-top: 0;">创建新班级</h2>
+    <form method="post">
+      <input type="hidden" name="action" value="create">
+      <div class="field">
+        <label for="class_name_input">班级名称 <span style="color: #e85d8a;">*</span></label>
+        <input id="class_name_input" name="name" required minlength="2" maxlength="30"
+               placeholder="例如：网络空间安全2024级2班">
+      </div>
+      <div class="field">
+        <label for="class_desc_input">班级说明（选填）</label>
+        <input id="class_desc_input" name="description" maxlength="60"
+               placeholder="例如：周三下午反诈专题训练班">
+      </div>
+      <div class="form-actions">
+        <span class="form-hint">创建后自动生成 6 位班级码，可随时重新生成。</span>
+        <button class="btn btn-solid" type="submit">创建班级</button>
+      </div>
+    </form>
+  </section>
+  <section class="card">
+    <h3 style="margin-top: 0;">如何邀请同学加入？</h3>
+    <ol style="line-height: 2; margin: 0; padding-left: 20px;">
+      <li><strong>班级码邀请：</strong>把班级码发给同学，同学在「个人中心 → 输入班级码」即可直接加入。</li>
+      <li><strong>搜索申请：</strong>同学按班级名称搜索并提交申请，你在「入班审批」中同意后加入。</li>
+      <li><strong>多班管理：</strong>可以创建多个班级，每个班级有独立班级码和学生名单。</li>
+    </ol>
+  </section>
+</div>
+{% endif %}
+
+<div class="section-title"><h2>{{ '我创建的班级' if current_user.role == 'teacher' else '班级列表' }}（{{ classes|length }}）</h2></div>
+
+{% if classes %}
+<div class="grid grid-2">
+  {% for item in classes %}
+  <section class="card" style="margin-bottom: 0;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
+      <div>
+        <h3 style="margin: 0 0 6px;">{{ item.name }}</h3>
+        <div class="badge-row" style="margin: 0;">
+          {% if current_user.role == 'admin' %}
+          <span class="badge badge-gray">班主任：{{ item.teacher_name }}</span>
+          {% endif %}
+          <span class="badge">{{ item.member_count }} 名学生</span>
+          {% if item.pending_count %}
+          <span class="badge badge-amber">{{ item.pending_count }} 条待审批</span>
+          {% endif %}
+        </div>
+      </div>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.class_applications') }}">审批申请</a>
+    </div>
+
+    {% if item.description %}
+    <p class="stat-note" style="margin: 10px 0 0;">{{ item.description }}</p>
+    {% endif %}
+
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 10px;
+                padding: 12px 14px; border-radius: 14px; background: #fff6fa; border: 2px dashed #ffdbe8;">
+      <span class="stat-note" style="margin: 0;">班级码</span>
+      <strong style="font-size: 22px; letter-spacing: 3px; color: #e85d8a;">{{ item.code }}</strong>
+      <button class="btn btn-solid btn-sm" type="button" data-copy-code="{{ item.code }}">复制班级码</button>
+    </div>
+
+    {% if current_user.role == 'teacher' %}
+    <div class="hero-actions" style="margin: 0 0 10px;">
+      <form method="post" onsubmit="return confirm('重新生成后旧班级码会立即失效，确定继续吗？');" style="display: inline;">
+        <input type="hidden" name="action" value="regenerate">
+        <input type="hidden" name="class_id" value="{{ item.id }}">
+        <button class="btn btn-outline btn-sm" type="submit">重新生成班级码</button>
+      </form>
+      <form method="post" onsubmit="return confirm('删除班级会移除全部成员与相关申请记录，确定继续吗？');" style="display: inline;">
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="class_id" value="{{ item.id }}">
+        <button class="btn btn-outline btn-sm" type="submit" style="color: #c43d61; border-color: #f4c2d1;">删除班级</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <details>
+      <summary style="cursor: pointer; font-weight: 700; font-size: 14px;">学生名单（{{ item.members|length }}）</summary>
+      {% if item.members %}
+      <div class="table-wrap" style="box-shadow: none; margin-top: 10px;">
+        <table>
+          <thead><tr><th>姓名</th><th>用户名</th><th>学号 / 工号</th><th>专业</th></tr></thead>
+          <tbody>
+            {% for member in item.members %}
+            <tr>
+              <td>{{ member.real_name }}</td>
+              <td>{{ member.username }}</td>
+              <td>{{ member.student_no or '未填写' }}</td>
+              <td>{{ member.major or '未填写' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="stat-note" style="margin: 10px 0 0;">还没有学生加入，快把班级码分享给同学吧。</p>
+      {% endif %}
+    </details>
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  {% if current_user.role == 'teacher' %}你还没有创建班级，在上方输入班级名称即可创建第一个班级。
+  {% else %}还没有教师创建班级。{% endif %}
+</div>
+{% endif %}
+
+<script>
+document.querySelectorAll('[data-copy-code]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var code = btn.getAttribute('data-copy-code');
+    var original = btn.textContent;
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = original; }, 1200);
+    }
+    function fallback() {
+      var input = document.createElement('input');
+      input.value = code;
+      document.body.appendChild(input);
+      input.select();
+      try { document.execCommand('copy'); done(); } catch (err) { alert('班级码：' + code); }
+      document.body.removeChild(input);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+});
+</script>
+{% endblock %}

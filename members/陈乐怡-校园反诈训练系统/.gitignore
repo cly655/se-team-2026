@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+instance/
+.coverage
+htmlcov/
+.pytest_cache/
+.venv/
+venv/
+coverage.xml
+*.log

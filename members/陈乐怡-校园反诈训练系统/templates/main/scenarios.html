@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}情景训练 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>情景训练</h1>
+    <p>按类型、难度或关键词查找情景；收藏后可在“我的收藏”中快速进入。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('main.knowledge') }}">先看反诈知识</a>
+</div>
+
+<form class="filter-bar" method="get" action="{{ url_for('main.scenarios') }}">
+  <input type="search" name="q" value="{{ keyword }}" placeholder="搜索情景标题、类型或关键词">
+  <select name="type">
+    <option value="">全部类型</option>
+    {% for item in types %}
+    <option value="{{ item }}" {{ 'selected' if current_type == item else '' }}>{{ item }}</option>
+    {% endfor %}
+  </select>
+  <select name="difficulty">
+    <option value="">全部难度</option>
+    {% for item in ['入门', '进阶', '挑战'] %}
+    <option value="{{ item }}" {{ 'selected' if current_difficulty == item else '' }}>{{ item }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-solid btn-sm" type="submit">筛选</button>
+  <a class="btn btn-outline btn-sm" href="{{ url_for('main.scenarios') }}">重置</a>
+</form>
+
+<div class="cards">
+  {% for scenario in scenarios %}
+  <article class="scenario-card">
+    {% set card_peep = 'police.svg' if '公检法' in scenario.fraud_type or '贷' in scenario.fraud_type else 'kefu.svg' %}
+    {% set card_thumb = 'thumb-police' if '公检法' in scenario.fraud_type else ('thumb-loan' if '贷' in scenario.fraud_type else 'thumb-scam') %}
+    <div class="scenario-thumb {{ card_thumb }}">
+      <img src="{{ url_for('static', filename='img/characters/' ~ card_peep) }}" alt="">
+    </div>
+    <div class="badge-row">
+      <span class="badge">{{ scenario.fraud_type }}</span>
+      <span class="badge badge-gray">{{ scenario.difficulty }}</span>
+      {% if scenario.id in favorites %}<span class="badge badge-red">已收藏</span>{% endif %}
+    </div>
+    <h3>{{ scenario.title }}</h3>
+    <p>{{ scenario.description }}</p>
+    <div class="meta-row">
+      <span>{{ scenario.training_count }} 人训练过</span>
+      <span class="stars">{{ '★' * ((scenario.rating_avg or 0)|round|int) }}{{ '☆' * (5 - ((scenario.rating_avg or 0)|round|int)) }} {{ scenario.rating_avg or 0 }}</span>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-solid" href="{{ url_for('main.scenario_detail', scenario_id=scenario.id) }}">查看情景</a>
+      <form method="post" action="{{ url_for('learning.toggle_favorite_view', scenario_id=scenario.id) }}">
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <button class="favorite-btn {{ 'active' if scenario.id in favorites else '' }}" type="submit">
+          {{ '取消收藏' if scenario.id in favorites else '收藏' }}
+        </button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty">没有找到符合条件的情景，试试重置筛选。</div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="256" height="256" fill="none">
+  <!-- 戴蝴蝶结、看书的香芋紫小猫学生 -->
+  <path d="M370 434 C 450 438 478 380 454 322" stroke="#dcd2ff" stroke-width="42" stroke-linecap="round"/>
+  <circle cx="454" cy="322" r="21" fill="#fbf9ff"/>
+
+  <ellipse cx="256" cy="404" rx="122" ry="94" fill="#e9e3ff"/>
+  <ellipse cx="256" cy="430" rx="74" ry="56" fill="#fbf9ff"/>
+
+  <!-- 耳朵 -->
+  <path d="M116 206 Q 94 128 100 66 Q 103 52 119 58 Q 190 82 232 142 Z" fill="#e9e3ff"/>
+  <path d="M136 178 Q 122 128 124 92 Q 126 82 136 86 Q 180 102 204 140 Z" fill="#ffc4d6"/>
+  <path d="M396 206 Q 418 128 412 66 Q 409 52 393 58 Q 322 82 280 142 Z" fill="#e9e3ff"/>
+  <path d="M376 178 Q 390 128 388 92 Q 386 82 376 86 Q 332 102 308 140 Z" fill="#ffc4d6"/>
+
+  <ellipse cx="256" cy="236" rx="156" ry="132" fill="#e9e3ff"/>
+
+  <!-- 耳尖蝴蝶结 -->
+  <path d="M404 92 L 366 68 L 370 112 Z" fill="#ff9ebb"/>
+  <path d="M404 92 L 442 68 L 438 112 Z" fill="#ff9ebb"/>
+  <circle cx="404" cy="92" r="12" fill="#ff7fa8"/>
+
+  <!-- 脸部 -->
+  <ellipse cx="190" cy="252" rx="27" ry="33" fill="#4b3a44"/>
+  <circle cx="181" cy="240" r="10" fill="#fff"/>
+  <circle cx="200" cy="264" r="5" fill="#fff" opacity=".85"/>
+  <ellipse cx="322" cy="252" rx="27" ry="33" fill="#4b3a44"/>
+  <circle cx="313" cy="240" r="10" fill="#fff"/>
+  <circle cx="332" cy="264" r="5" fill="#fff" opacity=".85"/>
+  <ellipse cx="132" cy="294" rx="29" ry="17" fill="#ffb3c7" opacity=".85"/>
+  <ellipse cx="380" cy="294" rx="29" ry="17" fill="#ffb3c7" opacity=".85"/>
+  <path d="M244 284 Q 256 278 268 284 Q 264 296 256 298 Q 248 296 244 284 Z" fill="#ff8fab"/>
+  <path d="M232 302 Q 244 316 256 304 Q 268 316 280 302" stroke="#7a5c66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M78 266 L126 274 M74 296 L126 294" stroke="#cdbfe8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M434 266 L386 274 M438 296 L386 294" stroke="#cdbfe8" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- 打开的书 -->
+  <path d="M256 420 Q 220 402 176 412 L176 474 Q 220 464 256 482 Z" fill="#fff" stroke="#ffb3c7" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M256 420 Q 292 402 336 412 L336 474 Q 292 464 256 482 Z" fill="#fff" stroke="#ffb3c7" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M256 420 L256 482" stroke="#ffb3c7" stroke-width="6" stroke-linecap="round"/>
+  <path d="M196 436 L238 442 M196 454 L238 460 M196 470 L224 473" stroke="#ffd0de" stroke-width="5" stroke-linecap="round"/>
+  <path d="M316 436 L274 442 M316 454 L274 460 M316 470 L288 473" stroke="#ffd0de" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="168" cy="452" rx="24" ry="18" fill="#e9e3ff"/>
+  <ellipse cx="344" cy="452" rx="24" ry="18" fill="#e9e3ff"/>
+
+  <!-- 闪光 -->
+  <path d="M62 108 l 6 13 13 6 -13 6 -6 13 -6 -13 -13 -6 13 -6 z" fill="#ffd35c"/>
+  <path d="M72 402 l 5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5 z" fill="#b79cff"/>
+</svg>

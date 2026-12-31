@@ -1,0 +1,47 @@
+﻿........................................................................ [ 22%]
+........................................................................ [ 44%]
+........................................................................ [ 66%]
+........................................................................ [ 88%]
+......................................                                   [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.13.0-final-0 _______________
+
+Name                                    Stmts   Miss  Cover
+-----------------------------------------------------------
+app.py                                     50      2    96%
+db.py                                      53      9    83%
+routes\__init__.py                          0      0   100%
+routes\admin.py                           186     31    83%
+routes\auth.py                             44      1    98%
+routes\challenge.py                       102     12    88%
+routes\learning.py                        230     21    91%
+routes\main.py                            146     12    92%
+routes\quiz.py                             36      1    97%
+routes\training.py                         74     18    76%
+routes\utils.py                            20      0   100%
+seed_data.py                               50      5    90%
+services\__init__.py                        0      0   100%
+services\adaptive_opponent_service.py     166     12    93%
+services\auth_service.py                   45      0   100%
+services\challenge_service.py             205     30    85%
+services\class_service.py                 225      6    97%
+services\cockpit_service.py                90      4    96%
+services\engagement_service.py             66      4    94%
+services\gamification_service.py           37      2    95%
+services\intel_service.py                 255     16    94%
+services\knowledge_graph_service.py       114      4    96%
+services\learning_path_service.py          83      8    90%
+services\materials_service.py             290     35    88%
+services\quiz_service.py                  138      9    93%
+services\rag_assistant_service.py         226     10    96%
+services\reply_analyzer.py                121     12    90%
+services\scam_detection_service.py        165      5    97%
+services\scam_model_trainer.py            141     21    85%
+services\scenario_service.py              130     19    85%
+services\scoring.py                        37      3    92%
+services\stats_service.py                  45      4    91%
+services\url_detection_service.py         209     15    93%
+-----------------------------------------------------------
+TOTAL                                    3779    331    91%
+
+[SUMMARY] 326 passed (227 unit + 99 integration); statements 3779, missed 331, coverage 91%; recorded at 2026-12-21

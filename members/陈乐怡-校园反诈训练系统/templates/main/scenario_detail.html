@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ scenario.title }} · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="meta-row" style="margin-bottom: 6px;">
+      <a href="{{ url_for('main.scenarios') }}">情景训练</a>
+      <span>/ {{ scenario.code }}</span>
+    </p>
+    <h1>{{ scenario.title }}</h1>
+    <div class="badge-row">
+      <span class="badge">{{ scenario.fraud_type }}</span>
+      <span class="badge badge-gray">{{ scenario.difficulty }}</span>
+      <span class="stars">{{ '★' * (rating.avg|round|int) }}{{ '☆' * (5 - (rating.avg|round|int)) }} {{ rating.avg }} 分（{{ rating.count }} 人评价）</span>
+      {% if scenario.status == 0 %}<span class="badge badge-red">已下架</span>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="grid" style="grid-template-columns: minmax(0, 1.4fr) 320px;">
+  <section class="card">
+    {% set detail_peep = 'police.svg' if '公检法' in scenario.fraud_type or '贷' in scenario.fraud_type else 'kefu.svg' %}
+    <div class="detail-banner">
+      <div class="detail-peep">
+        <img src="{{ url_for('static', filename='img/characters/' ~ detail_peep) }}" alt="">
+      </div>
+      <div>
+        <h2 style="margin-top: 0;">情景背景</h2>
+        <p style="color: var(--muted); margin-bottom: 0;">{{ scenario.description }}</p>
+      </div>
+    </div>
+    <h3>训练规则</h3>
+    <ul style="color: var(--muted); font-size: 14px; padding-left: 20px;">
+      <li>你将扮演当事人，在关键节点做出选择。</li>
+      <li>不同选择会推进到不同剧情，并获得对应分数。</li>
+      <li>训练结束后系统会给出百分制成绩、等级和改进建议。</li>
+      <li>请独立判断，不要提前查看答案。</li>
+    </ul>
+    <div class="hero-demo" style="margin-top: 18px;">
+      <span>反诈提醒：不轻信、不转账、不泄露验证码。</span>
+    </div>
+
+    <div class="section-title"><h2 style="font-size: 18px;">同学评价</h2></div>
+    {% if reviews %}
+    <div class="review-list">
+      {% for item in reviews %}
+      <div class="review-item">
+        <span class="review-score">{{ '★' * item.rating }}{{ '☆' * (5 - item.rating) }}</span>
+        <div class="review-title">{{ item.real_name }}</div>
+        <div class="review-feedback">{{ item.comment or '该同学没有填写文字评价' }}</div>
+        <div class="stat-note" style="margin-top: 5px;">{{ item.created_at }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="stat-note">还没有同学评价，完成训练后可以留下你的反馈。</p>
+    {% endif %}
+  </section>
+
+  <aside class="grid" style="gap: 16px;">
+    <div class="card">
+      <h3 style="margin-top: 0;">准备好了吗？</h3>
+      <p style="color: var(--muted); font-size: 14px;">点击下方按钮开始训练，系统将创建一条训练记录。</p>
+      <form method="post" action="{{ url_for('training.start', scenario_id=scenario.id) }}">
+        <button class="btn btn-solid" type="submit" style="width: 100%;">开始训练</button>
+      </form>
+      <form method="post" action="{{ url_for('learning.toggle_favorite_view', scenario_id=scenario.id) }}" style="margin-top: 10px;">
+        <input type="hidden" name="next" value="{{ url_for('main.scenario_detail', scenario_id=scenario.id) }}">
+        <button class="favorite-btn {{ 'active' if is_favorite else '' }}" type="submit" style="width: 100%;">
+          {{ '取消收藏' if is_favorite else '收藏该情景' }}
+        </button>
+      </form>
+      <a class="btn btn-outline" href="{{ url_for('main.scenarios') }}" style="width: 100%; margin-top: 10px;">返回列表</a>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">我的评价</h3>
+      {% if can_review %}
+      <form method="post" action="{{ url_for('learning.review_scenario', scenario_id=scenario.id) }}" class="review-form">
+        <div class="field">
+          <label for="rating">评分</label>
+          <select id="rating" name="rating" required>
+            {% for value in [5, 4, 3, 2, 1] %}
+            <option value="{{ value }}" {{ 'selected' if my_review and my_review.rating == value else '' }}>{{ value }} 星</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="comment">评价（选填）</label>
+          <textarea id="comment" name="comment" placeholder="这个情景对你有什么帮助？">{{ my_review.comment if my_review else '' }}</textarea>
+        </div>
+        <button class="btn btn-outline" type="submit" style="width: 100%;">{{ '更新评价' if my_review else '提交评价' }}</button>
+      </form>
+      {% else %}
+      <p class="stat-note">完成该情景训练后即可评价。</p>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

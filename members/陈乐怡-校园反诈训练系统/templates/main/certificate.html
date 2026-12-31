@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}学习证书 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head no-print">
+  <div>
+    <h1>学习证书</h1>
+    <p>完成至少 {{ data.required_scenarios }} 个不同情景，且平均分不低于 {{ data.required_avg }} 分，即可获得学习证书。</p>
+  </div>
+  <button class="btn btn-outline" type="button" onclick="window.print()">打印 / 保存 PDF</button>
+</div>
+
+{% if data.eligible %}
+<div class="certificate">
+  <div class="cert-sub">CAMPUS ANTI-FRAUD TRAINING</div>
+  <h1>学习证书</h1>
+  <div class="cert-sub">Certificate of Completion</div>
+  <p class="cert-text">兹证明</p>
+  <div class="cert-name">{{ current_user.real_name }}</div>
+  <p class="cert-text">
+    已完成 {{ data.completed }} 个校园反诈情景训练，平均成绩 {{ data.avg }} 分，<br>
+    能够识别刷单返利、冒充客服、冒充公检法、注销校园贷等常见骗局，<br>
+    达到本课程反诈情景训练结业要求。
+  </p>
+  <p class="cert-text" style="margin-top: 26px;">证书编号：{{ data.certificate_no }}</p>
+  <p class="cert-text">校园反诈情景模拟与训练系统 · {{ data.certificate_no.split('-')[1] }} 年</p>
+</div>
+{% else %}
+<div class="card" style="max-width: 720px; margin: 0 auto; text-align: center;">
+  <h2 style="margin-top: 0;">还差一点点</h2>
+  <p style="color: var(--muted);">
+    当前已完成 <strong>{{ data.completed }}</strong> / {{ data.required_scenarios }} 个不同情景，
+    平均分 <strong>{{ data.avg }}</strong> / {{ data.required_avg }} 分。
+  </p>
+  <div class="bar-row" style="max-width: 420px; margin: 18px auto;">
+    <span>完成度</span>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ (data.completed / data.required_scenarios * 100)|round|int }}%;"></div></div>
+    <span>{{ (data.completed / data.required_scenarios * 100)|round|int }}%</span>
+  </div>
+  <div class="hero-actions" style="justify-content: center;">
+    <a class="btn btn-solid" href="{{ url_for('main.scenarios') }}">继续训练</a>
+    <a class="btn btn-outline" href="{{ url_for('learning.achievements_view') }}">查看成就</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

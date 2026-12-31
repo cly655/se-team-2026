@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="256" height="256" fill="none">
+  <!-- 反诈小助手 · 戴警帽的奶油小猫 -->
+  <path d="M368 434 C 448 438 478 382 454 322" stroke="#ffe6c9" stroke-width="42" stroke-linecap="round"/>
+  <ellipse cx="256" cy="402" rx="122" ry="96" fill="#fff3e2"/>
+  <ellipse cx="256" cy="428" rx="74" ry="56" fill="#fffdf8"/>
+
+  <!-- 耳朵 -->
+  <path d="M116 206 Q 94 128 100 66 Q 103 52 119 58 Q 190 82 232 142 Z" fill="#fff3e2"/>
+  <path d="M136 178 Q 122 128 124 92 Q 126 82 136 86 Q 180 102 204 140 Z" fill="#ffc4d6"/>
+  <path d="M396 206 Q 418 128 412 66 Q 409 52 393 58 Q 322 82 280 142 Z" fill="#fff3e2"/>
+  <path d="M376 178 Q 390 128 388 92 Q 386 82 376 86 Q 332 102 308 140 Z" fill="#ffc4d6"/>
+
+  <!-- 头 -->
+  <ellipse cx="256" cy="236" rx="156" ry="132" fill="#fff3e2"/>
+
+  <!-- 警帽 -->
+  <path d="M148 152 Q 154 68 256 56 Q 358 68 364 152 Z" fill="#7f8af7"/>
+  <path d="M196 112 Q 222 84 264 80" stroke="#a9b0ff" stroke-width="10" stroke-linecap="round" opacity=".85"/>
+  <rect x="142" y="132" width="228" height="42" rx="21" fill="#6672e8"/>
+  <ellipse cx="256" cy="180" rx="148" ry="30" fill="#5c67dc"/>
+  <circle cx="256" cy="118" r="26" fill="#ffd35c" stroke="#ffb830" stroke-width="6"/>
+  <path d="M256 101 L260.4 111.9 L272.2 112.8 L263.1 120.3 L266 131.8 L256 125.5 L246 131.8 L248.9 120.3 L239.8 112.8 L251.6 111.9 Z" fill="#fff"/>
+
+  <!-- 脸部 -->
+  <ellipse cx="190" cy="252" rx="27" ry="33" fill="#4b3a44"/>
+  <circle cx="181" cy="240" r="10" fill="#fff"/>
+  <circle cx="200" cy="264" r="5" fill="#fff" opacity=".85"/>
+  <ellipse cx="322" cy="252" rx="27" ry="33" fill="#4b3a44"/>
+  <circle cx="313" cy="240" r="10" fill="#fff"/>
+  <circle cx="332" cy="264" r="5" fill="#fff" opacity=".85"/>
+  <ellipse cx="130" cy="294" rx="30" ry="17" fill="#ffb3c7" opacity=".85"/>
+  <ellipse cx="382" cy="294" rx="30" ry="17" fill="#ffb3c7" opacity=".85"/>
+  <path d="M244 284 Q 256 278 268 284 Q 264 296 256 298 Q 248 296 244 284 Z" fill="#ff8fab"/>
+  <path d="M232 302 Q 244 316 256 304 Q 268 316 280 302" stroke="#7a5c66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M76 266 L124 274 M72 296 L124 294" stroke="#ecd0ba" stroke-width="5" stroke-linecap="round"/>
+  <path d="M436 266 L388 274 M440 296 L388 294" stroke="#ecd0ba" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- 小盾牌 -->
+  <path d="M256 366 C 288 380 314 388 334 392 L334 440 C 334 474 300 496 256 506 C 212 496 178 474 178 440 L178 392 C 198 388 224 380 256 366 Z" fill="#7fe0c4" stroke="#4ec7a6" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M220 440 L246 466 L296 410" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="172" cy="452" rx="32" ry="24" fill="#ffe9cf"/>
+  <ellipse cx="340" cy="452" rx="32" ry="24" fill="#ffe9cf"/>
+
+  <!-- 闪光 -->
+  <path d="M62 108 l 6 13 13 6 -13 6 -6 13 -6 -13 -13 -6 13 -6 z" fill="#ffd35c"/>
+  <path d="M448 96 l 4.5 10 10 4.5 -10 4.5 -4.5 10 -4.5 -10 -10 -4.5 10 -4.5 z" fill="#ff9ebb"/>
+</svg>

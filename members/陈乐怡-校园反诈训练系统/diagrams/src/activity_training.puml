@@ -1,0 +1,36 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam swimlaneWidth 180
+skinparam activity {
+  BackgroundColor #EFF6FF
+  BorderColor #2563EB
+  FontColor #14213D
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #0EA5A4
+}
+
+|学生|
+start
+:登录系统;
+:浏览并选择情景;
+|系统|
+:创建训练记录（ongoing）;
+:加载当前剧情节点;
+|学生|
+while (未到达结局节点?) is (是)
+  :阅读对话与情景信息;
+  :选择一个应对方案;
+  |系统|
+  :记录答案并累加得分;
+  :跳转到下一剧情节点;
+  |学生|
+endwhile (否)
+|系统|
+:计算百分制成绩;
+:评定等级（优秀/良好/合格/待提升）;
+:生成训练报告与改进建议;
+:展示结果;
+stop
+@enduml

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}训练记录 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>我的训练记录</h1>
+    <p>未完成的训练可以继续，已完成的训练可以查看成绩与复盘。</p>
+  </div>
+  <a class="btn btn-solid" href="{{ url_for('main.scenarios') }}">开始新训练</a>
+</div>
+
+{% if records %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>情景</th><th>类型</th><th>状态</th><th>进度/成绩</th><th>开始时间</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for record in records %}
+      <tr>
+        <td><strong>{{ record.title }}</strong><br><span class="stat-note">{{ record.code }}</span></td>
+        <td>{{ record.fraud_type }}</td>
+        <td>
+          {% if record.status == 'ongoing' %}<span class="badge badge-amber">进行中</span>
+          {% else %}<span class="badge badge-green">已完成</span>{% endif %}
+        </td>
+        <td>
+          {% if record.status == 'ongoing' %}已做 {{ record.decisions }} 次选择
+          {% else %}{{ record.score }} 分 · {{ record.level }}{% endif %}
+        </td>
+        <td>{{ record.started_at }}</td>
+        <td>
+          {% if record.status == 'ongoing' %}
+          <a class="btn btn-solid btn-sm" href="{{ url_for('training.play', record_id=record.id) }}">继续训练</a>
+          {% else %}
+          <a class="btn btn-outline btn-sm" href="{{ url_for('training.result', record_id=record.id) }}">查看复盘</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">还没有训练记录，先去 <a href="{{ url_for('main.scenarios') }}">情景训练</a> 练一局吧。</div>
+{% endif %}
+{% endblock %}

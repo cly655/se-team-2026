@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #EFF6FF
+  BorderColor #2563EB
+  FontColor #14213D
+}
+
+[*] --> Ongoing : 创建训练记录
+state "进行中 Ongoing" as Ongoing
+state "已结束 Finished" as Finished
+
+Ongoing --> Ongoing : 提交选择\n（未到达结局）
+Ongoing --> Finished : 到达结局节点\n计算成绩与等级
+Finished --> [*] : 展示结果报告
+Finished --> Finished : 查看复盘（只读）
+
+note right of Finished
+  结束后不允许重复提交，
+  但可以查看答题复盘。
+end note
+@enduml

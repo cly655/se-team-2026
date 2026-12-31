@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}班级排行 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>班级训练排行</h1>
+    <p>{{ class_name or '暂无班级' }} · 按平均分排序，展示前 10 名。</p>
+  </div>
+  {% if class_names and (current_user.role == 'admin' or (current_user.role == 'teacher' and class_names|length > 1)) %}
+  <form method="get">
+    <select name="class" onchange="this.form.submit()" style="padding: 9px 12px; border-radius: 9px; border: 1.5px solid var(--line); font: inherit; background: #fff;">
+      {% for name in class_names %}
+      <option value="{{ name }}" {{ 'selected' if class_name == name else '' }}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  {% endif %}
+</div>
+
+{% if rows %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>排名</th><th>学生</th><th>训练次数</th><th>平均分</th><th>最高分</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td class="rank-{{ row.rank }}">{{ row.rank }}</td>
+        <td>{{ row.real_name }}</td>
+        <td>{{ row.total }}</td>
+        <td><strong>{{ row.avg_score }}</strong></td>
+        <td>{{ row.best_score }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">本班还没有完成的训练记录。</div>
+{% endif %}
+{% endblock %}
