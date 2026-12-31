@@ -1,0 +1,14 @@
+Sticker assets in this folder
+=============================
+
+Source: Microsoft Fluent Emoji (Flat style), fetched via the Iconify API
+        https://github.com/microsoft/fluentui-emoji
+License: MIT License
+         https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE
+
+Files:
+- paw.svg, sparkles.svg, heart.svg, star.svg, fish.svg, yarn.svg,
+  shield.svg, ribbon.svg, clover.svg, flower.svg, catface.svg, bell.svg
+
+pattern-paw.svg is an original decorative tile drawn for this project and
+uses the same project license as the rest of the codebase.

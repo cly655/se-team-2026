@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #2563EB
+  FontColor #14213D
+}
+
+package "客户端" {
+  [PC 浏览器]
+  [移动端浏览器]
+}
+
+package "应用服务器" {
+  [Flask 应用\nPython 3.13]
+  [Jinja2 模板引擎]
+  [静态资源服务]
+}
+
+package "数据层" {
+  database "SQLite 数据库\nantifraud.sqlite3" as DB
+  folder "备份目录\nbackup/" as BK
+}
+
+[PC 浏览器] --> [Flask 应用] : HTTP
+[移动端浏览器] --> [Flask 应用] : HTTP
+[Flask 应用] --> [Jinja2 模板引擎]
+[Flask 应用] --> [静态资源服务]
+[Flask 应用] --> DB : SQL
+DB ..> BK : 定期备份
+@enduml

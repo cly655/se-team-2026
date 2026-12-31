@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="256" height="256" fill="none">
+  <!-- 戴耳麦的粉白小猫客服 -->
+  <path d="M368 434 C 448 438 476 380 452 322" stroke="#ffe4ef" stroke-width="42" stroke-linecap="round"/>
+  <circle cx="452" cy="322" r="21" fill="#fff6fa"/>
+
+  <ellipse cx="256" cy="404" rx="122" ry="94" fill="#fff6fa" stroke="#ffd6e6" stroke-width="6"/>
+  <ellipse cx="256" cy="430" rx="74" ry="56" fill="#fff"/>
+  <ellipse cx="192" cy="482" rx="36" ry="22" fill="#fff6fa" stroke="#ffd6e6" stroke-width="6"/>
+  <ellipse cx="320" cy="482" rx="36" ry="22" fill="#fff6fa" stroke="#ffd6e6" stroke-width="6"/>
+
+  <!-- 耳朵 -->
+  <path d="M118 206 Q 96 128 102 68 Q 105 54 121 60 Q 190 84 232 142 Z" fill="#fff6fa" stroke="#ffd6e6" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M138 178 Q 124 128 126 94 Q 128 84 138 88 Q 180 104 204 140 Z" fill="#ffc4d6"/>
+  <path d="M394 206 Q 416 128 410 68 Q 407 54 391 60 Q 322 84 280 142 Z" fill="#fff6fa" stroke="#ffd6e6" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M374 178 Q 388 128 386 94 Q 384 84 374 88 Q 332 104 308 140 Z" fill="#ffc4d6"/>
+
+  <ellipse cx="256" cy="236" rx="156" ry="132" fill="#fff6fa" stroke="#ffd6e6" stroke-width="6"/>
+
+  <!-- 脸部 -->
+  <ellipse cx="190" cy="252" rx="27" ry="33" fill="#4b3a44"/>
+  <circle cx="181" cy="240" r="10" fill="#fff"/>
+  <circle cx="200" cy="264" r="5" fill="#fff" opacity=".85"/>
+  <ellipse cx="322" cy="252" rx="27" ry="33" fill="#4b3a44"/>
+  <circle cx="313" cy="240" r="10" fill="#fff"/>
+  <circle cx="332" cy="264" r="5" fill="#fff" opacity=".85"/>
+  <ellipse cx="136" cy="296" rx="28" ry="16" fill="#ffb3c7" opacity=".85"/>
+  <ellipse cx="376" cy="296" rx="28" ry="16" fill="#ffb3c7" opacity=".85"/>
+  <path d="M244 284 Q 256 278 268 284 Q 264 296 256 298 Q 248 296 244 284 Z" fill="#ff8fab"/>
+  <path d="M232 302 Q 244 316 256 304 Q 268 316 280 302" stroke="#7a5c66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 粉色耳麦 -->
+  <path d="M118 216 Q 118 104 256 96 Q 394 104 394 216" stroke="#ff8fb1" stroke-width="22" stroke-linecap="round"/>
+  <path d="M152 156 Q 194 118 246 112" stroke="#ffc2d6" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+  <circle cx="114" cy="232" r="40" fill="#ff8fb1"/>
+  <circle cx="114" cy="232" r="20" fill="#ffe1ec"/>
+  <circle cx="398" cy="232" r="40" fill="#ff8fb1"/>
+  <circle cx="398" cy="232" r="20" fill="#ffe1ec"/>
+  <path d="M398 264 Q 400 336 326 338" stroke="#ff8fb1" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="318" cy="338" r="17" fill="#ff8fb1"/>
+  <circle cx="312" cy="332" r="5" fill="#fff" opacity=".7"/>
+
+  <!-- 爱心 -->
+  <path d="M448 118 c -8 -14 -30 -12 -30 6 c 0 16 30 32 30 32 s 30 -16 30 -32 c 0 -18 -22 -20 -30 -6 z" fill="#ff9ebb"/>
+  <path d="M54 112 l 5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5 z" fill="#ffd35c"/>
+</svg>

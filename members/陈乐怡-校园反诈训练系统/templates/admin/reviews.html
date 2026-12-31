@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}情景评价 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>情景评价</h1>
+    <p>查看学生对各情景的评分与反馈，用于优化剧本和教学安排。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">返回后台</a>
+</div>
+
+{% if items %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>学生</th><th>情景</th><th>评分</th><th>评价</th><th>时间</th></tr></thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.real_name }}</td>
+        <td>{{ item.title }}</td>
+        <td><span class="stars">{{ '★' * item.rating }}{{ '☆' * (5 - item.rating) }}</span></td>
+        <td style="color: var(--muted);">{{ item.comment or '—' }}</td>
+        <td>{{ item.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">暂无情景评价。</div>
+{% endif %}
+{% endblock %}

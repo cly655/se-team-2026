@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}素材审核 · 校园反诈训练营{% endblock %}
+{% block content %}
+<style>
+  .mat-review { border: 2px solid #f3e5ee; border-radius: 18px; padding: 16px 18px; background: #fffdfd; margin-bottom: 14px; }
+  .mat-review h3 { margin: 0 0 6px; font-size: 16px; }
+  .mat-review img { max-width: 260px; max-height: 190px; border-radius: 12px; border: 2px solid #ffe1ec; object-fit: contain; background: #fff7fa; }
+  .mat-review-text { padding: 10px 12px; border-radius: 12px; background: #fff7fa; border: 1.5px dashed #ffd0e2; font-size: 13px; line-height: 1.7; color: #5f4553; white-space: pre-wrap; }
+  .mat-review-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .mat-review-form input { flex: 1; min-width: 180px; padding: 9px 11px; border-radius: 12px; border: 2px solid #ffdbe8; font: inherit; background: #fffafc; }
+  .mat-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .mat-tags span { padding: 2px 9px; border-radius: 999px; background: #fff0f6; color: #b24d76; font-size: 11.5px; font-weight: 700; }
+</style>
+<div class="page-head">
+  <div>
+    <h1>素材审核</h1>
+    <p>审核学生提交的反诈海报、配图、文案与文档素材；通过后会展示在素材共创工坊，并可用于活动素材包。</p>
+  </div>
+  <div class="hero-actions" style="margin: 0;">
+    <a class="btn btn-outline" href="{{ url_for('learning.material_gallery') }}">素材共创工坊</a>
+    {% if current_user.role == 'admin' %}<a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">返回后台</a>{% endif %}
+  </div>
+</div>
+
+<div class="section-title"><h2>待审核素材（{{ pending|length }}）</h2></div>
+{% if pending %}
+{% for item in pending %}
+<article class="mat-review">
+  <div class="badge-row" style="margin: 0 0 8px;">
+    <span class="badge">{{ item.group_name }}</span>
+    <span class="badge badge-gray">{{ item.kind_label }}</span>
+    <span class="badge badge-gray">{{ item.category }}</span>
+    <span class="badge badge-gray">{{ item.uploader_name or '同学' }} · {{ item.created_at }}</span>
+  </div>
+  <h3>{{ item.title }}</h3>
+  {% if item.keywords %}
+  <div class="mat-tags">{% for kw in item.keywords %}<span># {{ kw }}</span>{% endfor %}</div>
+  {% endif %}
+  {% if item.kind == 'image' %}
+  <div style="margin: 10px 0;"><img src="{{ url_for('learning.material_file', material_id=item.id) }}" alt="{{ item.title }}"></div>
+  {% if item.meta.width %}<p class="stat-note">尺寸 {{ item.meta.width }} × {{ item.meta.height }} px · {{ (item.size / 1024)|round(1) }} KB</p>{% endif %}
+  {% elif item.extracted_text or item.content %}
+  <div class="mat-review-text">{{ (item.extracted_text or item.content)[:500] }}</div>
+  {% endif %}
+  <form method="post" class="mat-review-form">
+    <input type="hidden" name="material_id" value="{{ item.id }}">
+    <input name="note" maxlength="120" placeholder="审核备注（选填，例如：适合迎新活动海报）">
+    <button class="btn btn-solid btn-sm" type="submit" name="decision" value="approve">通过并展示</button>
+    <button class="btn btn-outline btn-sm" type="submit" name="decision" value="reject">驳回</button>
+  </form>
+</article>
+{% endfor %}
+{% else %}
+<div class="empty">目前没有待审核的素材。</div>
+{% endif %}
+
+<div class="section-title"><h2>已通过素材（{{ approved|length }}）</h2></div>
+{% if approved %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>标题</th><th>分组</th><th>类型</th><th>分类</th><th>标签</th><th>上传者</th><th>时间</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for item in approved %}
+      <tr>
+        <td>{{ item.title }}</td>
+        <td>{{ item.group_name }}</td>
+        <td>{{ item.kind_label }}</td>
+        <td>{{ item.category }}</td>
+        <td>{{ item.keywords|join('、') }}</td>
+        <td>{{ item.uploader_name or '同学' }}</td>
+        <td>{{ item.created_at }}</td>
+        <td>
+          <a href="{{ url_for('learning.material_file', material_id=item.id) }}" target="_blank" rel="noopener">查看</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">还没有已通过的素材。</div>
+{% endif %}
+{% endblock %}

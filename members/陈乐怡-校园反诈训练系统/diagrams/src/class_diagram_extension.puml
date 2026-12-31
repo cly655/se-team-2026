@@ -1,0 +1,95 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0EA5A4
+  HeaderBackgroundColor #F0FDFA
+  FontColor #14213D
+}
+
+class "用户 User" as User {
+  - id : int
+  - username : String
+  - real_name : String
+  - role : String
+}
+
+class "情景 Scenario" as Scenario {
+  - id : int
+  - code : String
+  - title : String
+  - fraud_type : String
+}
+
+class "测验题目 QuizQuestion" as QuizQuestion {
+  - id : int
+  - fraud_type : String
+  - question : String
+  - option_a~d : String
+  - answer : String
+  - analysis : String
+}
+
+class "测验记录 QuizAttempt" as QuizAttempt {
+  - id : int
+  - total : int
+  - correct : int
+  - score : int
+  - created_at : String
+}
+
+class "收藏 Favorite" as Favorite {
+  - user_id : int
+  - scenario_id : int
+  - created_at : String
+}
+
+class "情景评价 ScenarioReview" as ScenarioReview {
+  - id : int
+  - rating : int
+  - comment : String
+  - created_at : String
+}
+
+class "公告 Announcement" as Announcement {
+  - id : int
+  - title : String
+  - content : String
+  - active : boolean
+}
+
+class "知识测验服务 QuizService" as QuizService {
+  + get_quiz_questions(count) : List
+  + grade_quiz(questions, answers) : Map
+  + save_attempt(...) : int
+  + quiz_stats(userId) : Map
+}
+
+class "学习互动服务 EngagementService" as EngagementService {
+  + toggle_favorite(userId, scenarioId) : boolean
+  + add_review(scenarioId, userId, rating, comment)
+  + list_announcements() : List
+}
+
+class "成就与激励服务 GamificationService" as GamificationService {
+  + achievements(userId) : Map
+  + leaderboard(class_name) : List
+  + certificate_status(userId) : Map
+}
+
+User "1" -- "0..*" QuizAttempt : 参加
+User "1" -- "0..*" Favorite : 收藏
+Scenario "1" -- "0..*" Favorite : 被收藏
+User "1" -- "0..*" ScenarioReview : 评价
+Scenario "1" -- "0..*" ScenarioReview : 被评价
+QuizService ..> QuizQuestion : 抽题
+QuizService ..> QuizAttempt : 记录
+EngagementService ..> Favorite : 管理
+EngagementService ..> ScenarioReview : 管理
+EngagementService ..> Announcement : 管理
+GamificationService ..> QuizAttempt : 统计
+@enduml

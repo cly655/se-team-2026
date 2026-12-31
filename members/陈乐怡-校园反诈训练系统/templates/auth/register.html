@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}注册 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="form-card">
+    <h1>创建学生账号</h1>
+    <p class="sub">注册后可保存训练记录，查看个人反诈能力报告。</p>
+    <form method="post">
+      <div class="field">
+        <label for="username">用户名</label>
+        <input id="username" name="username" required placeholder="3-20 位字母、数字或下划线">
+      </div>
+      <div class="field">
+        <label for="real_name">真实姓名</label>
+        <input id="real_name" name="real_name" required placeholder="用于训练报告展示">
+      </div>
+      <div class="field">
+        <label>班级</label>
+        <div class="form-hint" style="margin: 0;">注册后登录，在「个人中心」填写详细信息；可输入老师分享的班级码直接加入，或搜索班级提交申请由老师审批。</div>
+      </div>
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" required placeholder="至少 8 位，包含字母和数字">
+      </div>
+      <div class="field">
+        <label for="confirm">确认密码</label>
+        <input id="confirm" name="confirm" type="password" required placeholder="请再次输入密码">
+      </div>
+      <div class="form-actions">
+        <span class="form-hint">已有账号？<a href="{{ url_for('auth.login') }}">返回登录</a></span>
+        <button class="btn btn-solid" type="submit">注册</button>
+      </div>
+    </form>
+  </div>
+
+  <aside class="auth-visual auth-visual-register">
+    <div>
+      <div class="auth-eyebrow">JOIN THE CAMP</div>
+      <h2>练一眼识破，<br>多一分安全。</h2>
+      <p>完成 12 个高发骗局情景，解锁徽章、排行和学习证书。</p>
+    </div>
+    <div class="auth-peeps" aria-hidden="true">
+      <img class="auth-sticker as-1" src="{{ url_for('static', filename='img/stickers/star.svg') }}" alt="">
+      <img class="auth-sticker as-2" src="{{ url_for('static', filename='img/stickers/paw.svg') }}" alt="">
+      <div class="auth-speech">一起练起来喵！</div>
+      <img src="{{ url_for('static', filename='img/characters/friend.svg') }}" alt="">
+      <img class="peep-small" src="{{ url_for('static', filename='img/characters/teacher.svg') }}" alt="">
+    </div>
+  </aside>
+</div>
+{% endblock %}

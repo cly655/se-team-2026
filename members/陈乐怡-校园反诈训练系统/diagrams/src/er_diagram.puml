@@ -1,0 +1,102 @@
+@startuml
+!pragma layout smetana
+hide circle
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam linetype ortho
+left to right direction
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #2563EB
+  FontColor #14213D
+}
+
+entity "users 用户" as users {
+  * id : INTEGER <<PK>>
+  --
+  * username : TEXT <<UQ>>
+  * password_hash : TEXT
+  * real_name : TEXT
+  * role : TEXT
+  class_name : TEXT
+  created_at : TEXT
+}
+
+entity "scenarios 情景剧本" as scenarios {
+  * id : INTEGER <<PK>>
+  --
+  * code : TEXT <<UQ>>
+  * title : TEXT
+  * fraud_type : TEXT
+  * description : TEXT
+  * difficulty : TEXT
+  * status : INTEGER
+}
+
+entity "scene_nodes 剧情节点" as scene_nodes {
+  * id : INTEGER <<PK>>
+  --
+  * scenario_id : INTEGER <<FK>>
+  * node_key : TEXT
+  * speaker : TEXT
+  * content : TEXT
+  * is_ending : INTEGER
+  risk_tip : TEXT
+}
+
+entity "scene_options 情景选项" as scene_options {
+  * id : INTEGER <<PK>>
+  --
+  * node_id : INTEGER <<FK>>
+  * option_text : TEXT
+  * score : INTEGER
+  * next_node_key : TEXT
+  * feedback : TEXT
+  * is_risky : INTEGER
+}
+
+entity "training_records 训练记录" as training_records {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * scenario_id : INTEGER <<FK>>
+  points : INTEGER
+  score : INTEGER
+  level : TEXT
+  * status : TEXT
+  current_node : TEXT
+  decisions : INTEGER
+  risky_count : INTEGER
+  started_at : TEXT
+  finished_at : TEXT
+}
+
+entity "training_answers 训练答案" as training_answers {
+  * id : INTEGER <<PK>>
+  --
+  * record_id : INTEGER <<FK>>
+  * option_id : INTEGER <<FK>>
+  * node_key : TEXT
+  score : INTEGER
+  is_risky : INTEGER
+  feedback : TEXT
+  created_at : TEXT
+}
+
+entity "knowledge 反诈知识" as knowledge {
+  * id : INTEGER <<PK>>
+  --
+  * title : TEXT
+  * category : TEXT
+  * content : TEXT
+  created_at : TEXT
+}
+
+users ||--o{ training_records : "发起"
+scenarios ||--o{ scene_nodes : "包含"
+scene_nodes ||--o{ scene_options : "提供"
+scenarios ||--o{ training_records : "对应"
+training_records ||--o{ training_answers : "记录"
+scene_options ||--o{ training_answers : "被选择"
+@enduml

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="256" height="256" fill="none">
+  <!-- 戴圆眼镜的奶油兔老师 -->
+  <ellipse cx="256" cy="408" rx="112" ry="86" fill="#fff3e2"/>
+  <ellipse cx="256" cy="432" rx="70" ry="54" fill="#fffdf8"/>
+  <ellipse cx="194" cy="480" rx="36" ry="22" fill="#ffe9cf"/>
+  <ellipse cx="318" cy="480" rx="36" ry="22" fill="#ffe9cf"/>
+
+  <!-- 长耳朵 -->
+  <path d="M186 182 Q 146 44 186 20 Q 226 40 224 182 Z" fill="#fff3e2" stroke="#ffe0c8" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M194 164 Q 172 68 190 46 Q 208 64 208 164 Z" fill="#ffc4d6"/>
+  <path d="M326 182 Q 366 44 326 20 Q 286 40 288 182 Z" fill="#fff3e2" stroke="#ffe0c8" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M318 164 Q 340 68 322 46 Q 304 64 304 164 Z" fill="#ffc4d6"/>
+
+  <ellipse cx="256" cy="264" rx="150" ry="122" fill="#fff3e2"/>
+
+  <!-- 圆眼镜 -->
+  <circle cx="196" cy="264" r="44" fill="#fff" fill-opacity=".55" stroke="#b08a7a" stroke-width="8"/>
+  <circle cx="316" cy="264" r="44" fill="#fff" fill-opacity=".55" stroke="#b08a7a" stroke-width="8"/>
+  <path d="M240 262 Q 256 250 272 262" stroke="#b08a7a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M152 260 L128 252 M360 260 L384 252" stroke="#b08a7a" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- 眼睛 -->
+  <ellipse cx="196" cy="268" rx="18" ry="23" fill="#4b3a44"/>
+  <circle cx="190" cy="260" r="7" fill="#fff"/>
+  <ellipse cx="316" cy="268" rx="18" ry="23" fill="#4b3a44"/>
+  <circle cx="310" cy="260" r="7" fill="#fff"/>
+
+  <ellipse cx="122" cy="312" rx="28" ry="16" fill="#ffb3c7" opacity=".85"/>
+  <ellipse cx="390" cy="312" rx="28" ry="16" fill="#ffb3c7" opacity=".85"/>
+  <path d="M245 294 Q 256 288 267 294 Q 263 305 256 307 Q 249 305 245 294 Z" fill="#ff8fab"/>
+  <path d="M234 312 Q 245 326 256 314 Q 267 326 278 312" stroke="#7a5c66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 紫色领结 -->
+  <path d="M256 390 L 212 368 L 212 412 Z" fill="#b79cff"/>
+  <path d="M256 390 L 300 368 L 300 412 Z" fill="#b79cff"/>
+  <circle cx="256" cy="390" r="13" fill="#9b7ef5"/>
+
+  <!-- 闪光 -->
+  <path d="M64 110 l 6 13 13 6 -13 6 -6 13 -6 -13 -13 -6 13 -6 z" fill="#ffd35c"/>
+  <path d="M448 104 l 4.5 10 10 4.5 -10 4.5 -4.5 10 -4.5 -10 -10 -4.5 10 -4.5 z" fill="#7fe0c4"/>
+</svg>

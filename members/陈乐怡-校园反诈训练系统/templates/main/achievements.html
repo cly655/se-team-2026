@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}成就徽章 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>成就徽章</h1>
+    <p>完成训练、获得高分、覆盖更多骗局类型，都可以解锁徽章。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('learning.certificate') }}">查看学习证书</a>
+</div>
+
+<div class="grid grid-3">
+  <div class="card stat-card"><span class="stat-label">已解锁</span><span class="stat-value">{{ data.earned_count }} / {{ data.total }}</span><span class="stat-note">枚徽章</span></div>
+  <div class="card stat-card"><span class="stat-label">知识测验最高分</span><span class="stat-value">{{ data.quiz_best }}</span><span class="stat-note">分</span></div>
+  <div class="card stat-card"><span class="stat-label">下一步</span><span class="stat-value" style="font-size: 18px;">{{ '继续保持' if data.earned_count == data.total else '继续训练' }}</span><span class="stat-note">完成更多情景与测验</span></div>
+</div>
+
+<div class="section-title"><h2>徽章墙</h2></div>
+<div class="achievement-grid">
+  {% for badge in data.badges %}
+  <div class="achievement-card {{ '' if badge.earned else 'locked' }}">
+    <div class="badge-icon {{ badge.tone }}">{{ badge.icon }}</div>
+    <div>
+      <h3>{{ badge.name }}</h3>
+      <p>{{ badge.desc }}</p>
+      <p style="margin-top: 6px;">{{ '已解锁' if badge.earned else '未解锁' }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="section-title"><h2>学习建议</h2></div>
+<div class="card">
+  <p style="margin: 0; color: var(--muted);">优先完成未训练过的情景，再参加知识测验；如果错题本中风险选择较多，建议先复习对应骗局的知识条目。</p>
+  <div class="hero-actions" style="margin-top: 16px;">
+    <a class="btn btn-solid" href="{{ url_for('main.scenarios') }}">去训练</a>
+    <a class="btn btn-outline" href="{{ url_for('learning.review') }}">查看错题本</a>
+    <a class="btn btn-outline" href="{{ url_for('learning.leaderboard_view') }}">查看班级排行</a>
+  </div>
+</div>
+{% endblock %}

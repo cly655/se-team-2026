@@ -1,0 +1,78 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #94A3B8
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #2563EB
+  FontColor #14213D
+}
+
+package "表现层（View）" {
+  [学生端页面\nJinja2 模板] as V1
+  [教师 / 管理端页面] as V2
+  [静态资源\nCSS / JavaScript] as V3
+}
+
+package "控制层（Controller / Routes）" {
+  [认证路由] as C1
+  [主页面路由] as C2
+  [训练路由] as C3
+  [知识测验路由] as C4
+  [学习互动路由] as C5
+  [管理路由] as C6
+}
+
+package "业务逻辑层（Service）" {
+  [认证服务] as S1
+  [情景训练服务] as S2
+  [评分引擎] as S3
+  [统计服务] as S4
+  [知识测验服务] as S5
+  [学习互动服务] as S6
+  [成就与激励服务] as S7
+}
+
+package "数据访问层（Data Access）" {
+  [数据库连接管理] as D1
+  [建表脚本] as D2
+  [初始化数据] as D3
+}
+
+database "SQLite\nantifraud.sqlite3" as DB
+
+V1 --> C2
+V1 --> C3
+V1 --> C4
+V1 --> C5
+V2 --> C6
+V3 ..> V1
+C1 --> S1
+C2 --> S1
+C2 --> S2
+C2 --> S4
+C3 --> S2
+C4 --> S5
+C5 --> S6
+C5 --> S7
+C6 --> S1
+C6 --> S2
+C6 --> S4
+C6 --> S6
+S2 --> S3
+S5 --> D1
+S6 --> D1
+S7 --> S4
+S1 --> D1
+S2 --> D1
+S4 --> D1
+D1 --> DB
+D2 ..> DB
+D3 ..> DB
+@enduml

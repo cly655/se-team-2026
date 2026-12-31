@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}我的收藏 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>我的收藏</h1>
+    <p>收藏感兴趣的情景，方便下次快速找到。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('main.scenarios') }}">浏览全部情景</a>
+</div>
+
+{% if items %}
+<div class="cards">
+  {% for scenario in items %}
+  <article class="scenario-card">
+    <div class="badge-row">
+      <span class="badge">{{ scenario.fraud_type }}</span>
+      <span class="badge badge-gray">{{ scenario.difficulty }}</span>
+    </div>
+    <h3>{{ scenario.title }}</h3>
+    <p>{{ scenario.description }}</p>
+    <div class="meta-row">
+      <span class="stars">{{ '★' * ((scenario.rating_avg or 0)|round|int) }}{{ '☆' * (5 - ((scenario.rating_avg or 0)|round|int)) }}</span>
+      <span>{{ scenario.rating_avg or 0 }} 分（{{ scenario.rating_count }} 人评价）</span>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-solid btn-sm" href="{{ url_for('main.scenario_detail', scenario_id=scenario.id) }}">进入情景</a>
+      <form method="post" action="{{ url_for('learning.toggle_favorite_view', scenario_id=scenario.id) }}">
+        <input type="hidden" name="next" value="{{ url_for('learning.favorites') }}">
+        <button class="favorite-btn active" type="submit">取消收藏</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">还没有收藏任何情景。</div>
+{% endif %}
+{% endblock %}

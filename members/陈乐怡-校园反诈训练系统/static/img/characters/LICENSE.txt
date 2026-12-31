@@ -1,0 +1,15 @@
+Illustrations in this folder
+============================
+
+Custom-drawn kawaii animal mascots created for this course project:
+- xiaohui.svg   : police-cap cat, anti-fraud assistant (main mascot)
+- police.svg    : police-cap orange tabby cat
+- kefu.svg      : headset kitten (customer-service scenario)
+- student.svg   : kitten with bow and book (student)
+- teacher.svg   : bunny with round glasses (teacher)
+- security.svg  : bear with mint guard cap (campus security)
+- friend.svg    : fox with mint scarf (classmate / friend)
+- admin.svg     : panda with checklist (administrator)
+
+All files are original vector illustrations produced for this project and
+may be freely used, modified and redistributed together with the project.

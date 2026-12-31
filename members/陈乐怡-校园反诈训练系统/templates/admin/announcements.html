@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}公告管理 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>公告管理</h1>
+    <p>发布训练安排、活动通知与反诈提醒，学生首页会展示最新公告。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">返回后台</a>
+</div>
+
+<div class="grid" style="grid-template-columns: 380px minmax(0, 1fr); align-items: start;">
+  <section class="card">
+    <h3 style="margin-top: 0;">发布新公告</h3>
+    <form method="post">
+      <div class="field">
+        <label for="title">标题</label>
+        <input id="title" name="title" required placeholder="例如：12 月反诈主题月">
+      </div>
+      <div class="field">
+        <label for="content">内容</label>
+        <textarea id="content" name="content" rows="5" required placeholder="公告正文"></textarea>
+      </div>
+      <button class="btn btn-solid" type="submit" style="width: 100%;">发布</button>
+    </form>
+  </section>
+
+  <section class="table-wrap">
+    <table>
+      <thead><tr><th>标题</th><th>内容</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><strong>{{ item.title }}</strong></td>
+          <td style="color: var(--muted);">{{ item.content }}</td>
+          <td>{% if item.active == 1 %}<span class="badge badge-green">展示中</span>{% else %}<span class="badge badge-gray">已停用</span>{% endif %}</td>
+          <td>{{ item.created_at }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin.toggle_announcement_view', announcement_id=item.id) }}">
+              <button class="btn btn-sm {{ 'btn-danger' if item.active == 1 else 'btn-outline' }}" type="submit">{{ '停用' if item.active == 1 else '启用' }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

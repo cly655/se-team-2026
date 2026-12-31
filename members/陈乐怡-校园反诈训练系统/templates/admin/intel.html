@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}反诈情报审核与模型迭代 · 校园反诈训练营{% endblock %}
+{% block content %}
+<style>
+  .intel-admin-card { border: 2px solid #f3e5ee; border-radius: 18px; padding: 16px 18px; background: #fffdfd; margin-bottom: 14px; }
+  .intel-admin-card h3 { margin: 0 0 8px; font-size: 16px; }
+  .intel-review-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .intel-review-form select, .intel-review-form input { padding: 9px 11px; border-radius: 12px; border: 2px solid #ffdbe8; font: inherit; background: #fffafc; }
+  .intel-review-form input { flex: 1; min-width: 180px; }
+  .intel-kw { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .intel-kw span { padding: 3px 10px; border-radius: 999px; background: #f5efff; color: #6b4aa0; font-size: 12px; font-weight: 700; }
+</style>
+<div class="page-head">
+  <div>
+    <h1>反诈情报审核与模型迭代</h1>
+    <p>审核学生提交的可疑情报并标注诈骗类型；聚类自动发现新型话术；把已标注情报加入话术分类模型做增量再训练。</p>
+  </div>
+  <div class="hero-actions" style="margin: 0;">
+    <a class="btn btn-outline" href="{{ url_for('learning.intel_center') }}">情报中心</a>
+    <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">返回后台</a>
+  </div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom: 18px;">
+  <div class="card stat-card"><span class="stat-label">当前模型版本</span><span class="stat-value">v{{ versions[0].version if versions else 1 }}</span><span class="stat-note">{{ versions[0].created_at if versions else '初始训练模型' }}</span></div>
+  <div class="card stat-card"><span class="stat-label">验证集准确率</span><span class="stat-value">{{ ((metrics.accuracy or 0) * 100)|round(2) }}%</span><span class="stat-note">宏平均 F1 {{ ((metrics.macro_f1 or 0) * 100)|round(2) }}%</span></div>
+  <div class="card stat-card"><span class="stat-label">训练样本</span><span class="stat-value">{{ metrics.total_samples or 0 }}</span><span class="stat-note">含情报样本 {{ metrics.intel_samples or 0 }} 条</span></div>
+  <div class="card stat-card"><span class="stat-label">待审核情报</span><span class="stat-value">{{ pending|length }}</span><span class="stat-note">已通过 {{ data.approved_count }} 条</span></div>
+</div>
+
+<section class="card" style="margin-bottom: 18px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+    <div>
+      <h2 style="margin: 0 0 4px;">模型增量再训练</h2>
+      <p class="stat-note" style="margin: 0;">把已审核且带诈骗类型标签的情报加入训练语料，重新训练 TF-IDF + ComplementNB 并导出新模型，同时记录版本与验证集指标。</p>
+    </div>
+    <form method="post" onsubmit="return confirm('将使用全部已标注情报重新训练模型，确定继续吗？');" class="hero-actions" style="margin: 0; align-items: center;">
+      <input type="hidden" name="action" value="retrain">
+      <input name="note" maxlength="80" placeholder="版本备注（选填）" style="padding: 9px 11px; border-radius: 12px; border: 2px solid #ffdbe8; font: inherit;">
+      <button class="btn btn-solid" type="submit">增量训练模型</button>
+    </form>
+  </div>
+  {% if versions %}
+  <div class="table-wrap" style="box-shadow: none; margin-top: 12px;">
+    <table>
+      <thead><tr><th>版本</th><th>训练样本</th><th>新增情报</th><th>验证集准确率</th><th>宏平均 F1</th><th>备注</th><th>时间</th></tr></thead>
+      <tbody>
+        {% for v in versions %}
+        <tr>
+          <td>v{{ v.version }}</td>
+          <td>{{ v.total_samples }}</td>
+          <td>{{ v.intel_samples }}</td>
+          <td>{{ (v.accuracy * 100)|round(2) }}%</td>
+          <td>{{ (v.macro_f1 * 100)|round(2) }}%</td>
+          <td>{{ v.note or '—' }}</td>
+          <td>{{ v.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+
+<div class="section-title"><h2>待审核情报（{{ pending|length }}）</h2></div>
+{% if pending %}
+{% for item in pending %}
+<article class="intel-admin-card">
+  <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+    <h3>#{{ item.id }} · {{ item.content[:60] }}{% if item.content|length > 60 %}…{% endif %}</h3>
+    <span class="badge badge-gray">{{ item.submitter or '匿名同学' }} · {{ item.created_at }}</span>
+  </div>
+  <p style="margin: 6px 0 0; line-height: 1.8; color: #5c4554;">{{ item.content }}</p>
+  <form method="post" class="intel-review-form">
+    <input type="hidden" name="action" value="review">
+    <input type="hidden" name="report_id" value="{{ item.id }}">
+    <select name="label">
+      {% for label in label_options %}
+      <option value="{{ label }}">{{ label }}</option>
+      {% endfor %}
+    </select>
+    <input name="note" maxlength="120" placeholder="审核备注（选填）">
+    <button class="btn btn-solid btn-sm" type="submit" name="decision" value="approve">通过并入库</button>
+    <button class="btn btn-outline btn-sm" type="submit" name="decision" value="reject">驳回</button>
+  </form>
+</article>
+{% endfor %}
+{% else %}
+<div class="empty">目前没有待审核的情报。</div>
+{% endif %}
+
+<div class="section-title"><h2>已通过情报聚类（{{ data.cluster_count }} 类 / {{ data.approved_count }} 条）</h2></div>
+{% if data.clusters %}
+<div class="grid grid-2">
+  {% for cluster in data.clusters %}
+  <article class="intel-admin-card">
+    <div class="badge-row" style="margin: 0 0 6px;">
+      <span class="badge">{{ cluster.fraud_type_guess }}</span>
+      <span class="badge badge-gray">{{ cluster.size }} 条</span>
+      {% if cluster.recent7 %}<span class="badge badge-amber">近 7 天 {{ cluster.recent7 }} 条</span>{% endif %}
+    </div>
+    <h3>{{ cluster.title }}</h3>
+    <div class="intel-kw">{% for kw in cluster.keywords %}<span># {{ kw }}</span>{% endfor %}</div>
+    {% if cluster.label_counts %}
+    <p class="stat-note" style="margin: 4px 0;">管理员标签分布：{% for k, c in cluster.label_counts.items() %}{{ k }} ×{{ c }} {% endfor %}</p>
+    {% endif %}
+    {% if cluster.tactics %}<p class="stat-note" style="margin: 4px 0;">操控手法：{{ cluster.tactics|join('、') }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">还没有已通过审核的情报，先在上方审核几条吧。</div>
+{% endif %}
+{% endblock %}
