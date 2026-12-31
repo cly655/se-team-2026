@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}知识测验 · 校园反诈训练营{% endblock %}
+{% block content %}
+{% set type_names = {'single': '单选', 'multi': '多选', 'blank': '填空', 'free': '自由回答'} %}
+{% set cat_names = {'knowledge': '知识题', 'scenario': '情景题'} %}
+<div class="page-head">
+  <div>
+    <h1>反诈知识测验</h1>
+    <p>每次随机抽取 10 题，分为四个部分：单选 4 题、多选 3 题、填空 2 题、自由回答 1 题；填空题按关键词给分，自由回答由 AI 语义评分，满分 100 分。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('main.knowledge') }}">先复习知识库</a>
+</div>
+
+<div class="grid grid-3">
+  <div class="card stat-card"><span class="stat-label">测验次数</span><span class="stat-value">{{ stats.count }}</span><span class="stat-note">次</span></div>
+  <div class="card stat-card"><span class="stat-label">最高分</span><span class="stat-value">{{ stats.best }}</span><span class="stat-note">分</span></div>
+  <div class="card stat-card"><span class="stat-label">平均分</span><span class="stat-value">{{ stats.avg }}</span><span class="stat-note">分</span></div>
+</div>
+
+<form method="post" action="{{ url_for('quiz.quiz') }}" style="margin-top: 14px;">
+  {% set ns = namespace(n=0) %}
+  {% for section in sections %}
+  <div class="quiz-part-head">
+    <h2>{{ section.title }}</h2>
+    <span>{{ section.note }} · 共 {{ section['items']|length }} 题</span>
+  </div>
+  {% for question in section['items'] %}
+  {% set ns.n = ns.n + 1 %}
+  <section class="card quiz-card">
+    <input type="hidden" name="question_id" value="{{ question.id }}">
+    <div class="badge-row">
+      <span class="badge">{{ question.fraud_type }}</span>
+      <span class="badge badge-gray">{{ type_names[question.question_type] }} · {{ cat_names[question.category] }}</span>
+      <span class="badge badge-gray">第 {{ ns.n }} 题 · {{ question.points }} 分</span>
+    </div>
+    <h3 class="quiz-question">{{ question.question }}</h3>
+    {% if question.question_type == 'single' %}
+    <div class="quiz-options">
+      {% for letter, text in [('A', question.option_a), ('B', question.option_b), ('C', question.option_c), ('D', question.option_d)] %}
+      <label class="quiz-option">
+        <input type="radio" name="q_{{ question.id }}" value="{{ letter }}" required>
+        <span class="quiz-letter">{{ letter }}</span>
+        <span>{{ text }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% elif question.question_type == 'multi' %}
+    <div class="quiz-hint">多选题：请选出所有正确选项，全部选对才得满分。</div>
+    <div class="quiz-options">
+      {% for letter, text in [('A', question.option_a), ('B', question.option_b), ('C', question.option_c), ('D', question.option_d)] %}
+      <label class="quiz-option">
+        <input type="checkbox" name="q_{{ question.id }}" value="{{ letter }}">
+        <span class="quiz-letter">{{ letter }}</span>
+        <span>{{ text }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% elif question.question_type == 'blank' %}
+    <div class="quiz-free">
+      <label for="q_{{ question.id }}">填空题 · 关键词评分（满分 {{ question.points }} 分）</label>
+      <textarea id="q_{{ question.id }}" name="q_{{ question.id }}" rows="2" maxlength="120" placeholder="请填写关键词或简短答案。"></textarea>
+      <div class="quiz-hint">按关键词命中情况给分，未命中关键词不得分。</div>
+    </div>
+    {% else %}
+    <div class="quiz-free">
+      <label for="q_{{ question.id }}">自由回答 · AI 语义评分（满分 {{ question.points }} 分）</label>
+      <textarea id="q_{{ question.id }}" name="q_{{ question.id }}" rows="3" maxlength="300" placeholder="这是情景题：像情景挑战一样自由表达，拒绝、核实、保留证据，甚至反过来套路对方都可能得分。"></textarea>
+      <div class="quiz-hint">评分方式与情景挑战的自由回答一致，按 AI 语义得分折算本题分数。</div>
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% endfor %}
+
+  {% if questions %}
+  <div class="hero-demo" style="justify-content: space-between;">
+    <span>共 {{ questions|length }} 题，每题 10 分，满分 100 分；提交后立即出分并显示逐题解析。</span>
+    <button class="btn btn-solid" type="submit">提交答卷</button>
+  </div>
+  {% else %}
+  <div class="empty">题库尚未配置。</div>
+  {% endif %}
+</form>
+
+{% if stats.recent %}
+<div class="section-title"><h2>最近测验</h2></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>时间</th><th>全对题数</th><th>得分</th></tr></thead>
+    <tbody>
+      {% for attempt in stats.recent %}
+      <tr><td>{{ attempt.created_at }}</td><td>{{ attempt.correct }} / {{ attempt.total }}</td><td><strong>{{ attempt.score }}</strong></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F0FDFA
+  BorderColor #0EA5A4
+  FontColor #14213D
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #2563EB
+  FontColor #14213D
+}
+skinparam rectangle {
+  BackgroundColor #F8FAFC
+  BorderColor #94A3B8
+}
+
+actor "教师 / 辅导员" as Teacher
+actor "系统管理员" as Admin
+
+rectangle "校园反诈情景模拟与训练系统（教师与管理端）" {
+  usecase "身份认证" as UC0
+  usecase "查看班级训练统计" as UC1
+  usecase "查看学生训练报告" as UC2
+  usecase "查看班级排行榜" as UC3
+  usecase "管理情景剧本" as UC4
+  usecase "上架 / 下架情景" as UC5
+  usecase "管理用户账号" as UC6
+  usecase "维护反诈知识库" as UC7
+  usecase "管理公告" as UC8
+  usecase "查看情景评价" as UC9
+  usecase "查看系统概览" as UC10
+  usecase "查看测验题库" as UC11
+}
+
+Teacher --> UC0
+Teacher --> UC1
+Teacher --> UC2
+Teacher --> UC3
+
+Admin --> UC0
+Admin --> UC1
+Admin --> UC4
+Admin --> UC6
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+Admin --> UC10
+Admin --> UC11
+
+UC4 ..> UC5 : <<include>>
+@enduml

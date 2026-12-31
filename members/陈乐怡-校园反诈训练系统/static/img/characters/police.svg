@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="256" height="256" fill="none">
+  <!-- 戴警帽的橘猫警官 -->
+  <path d="M370 434 C 450 438 478 380 454 322" stroke="#ffd9ad" stroke-width="42" stroke-linecap="round"/>
+  <circle cx="454" cy="322" r="21" fill="#fff3e2"/>
+
+  <ellipse cx="256" cy="404" rx="122" ry="94" fill="#ffd9ad"/>
+  <ellipse cx="256" cy="430" rx="74" ry="56" fill="#fff7ec"/>
+  <ellipse cx="190" cy="482" rx="38" ry="22" fill="#ffcf9b"/>
+  <ellipse cx="322" cy="482" rx="38" ry="22" fill="#ffcf9b"/>
+
+  <!-- 耳朵 -->
+  <path d="M116 206 Q 94 128 100 66 Q 103 52 119 58 Q 190 82 232 142 Z" fill="#ffd9ad"/>
+  <path d="M136 178 Q 122 128 124 92 Q 126 82 136 86 Q 180 102 204 140 Z" fill="#ffc4d6"/>
+  <path d="M396 206 Q 418 128 412 66 Q 409 52 393 58 Q 322 82 280 142 Z" fill="#ffd9ad"/>
+  <path d="M376 178 Q 390 128 388 92 Q 386 82 376 86 Q 332 102 308 140 Z" fill="#ffc4d6"/>
+
+  <ellipse cx="256" cy="236" rx="156" ry="132" fill="#ffd9ad"/>
+
+  <!-- 虎斑纹 -->
+  <path d="M118 236 Q 140 242 154 258 M394 236 Q 372 242 358 258" stroke="#ffb377" stroke-width="8" stroke-linecap="round"/>
+  <path d="M430 396 Q 438 384 450 380 M438 418 Q 448 404 460 398" stroke="#ffb377" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- 警帽 -->
+  <path d="M148 152 Q 154 68 256 56 Q 358 68 364 152 Z" fill="#7f8af7"/>
+  <path d="M196 112 Q 222 84 264 80" stroke="#a9b0ff" stroke-width="10" stroke-linecap="round" opacity=".85"/>
+  <rect x="142" y="132" width="228" height="42" rx="21" fill="#6672e8"/>
+  <ellipse cx="256" cy="180" rx="148" ry="30" fill="#5c67dc"/>
+  <circle cx="256" cy="118" r="26" fill="#ffd35c" stroke="#ffb830" stroke-width="6"/>
+  <path d="M256 101 L260.4 111.9 L272.2 112.8 L263.1 120.3 L266 131.8 L256 125.5 L246 131.8 L248.9 120.3 L239.8 112.8 L251.6 111.9 Z" fill="#fff"/>
+
+  <!-- 脸部 -->
+  <ellipse cx="190" cy="252" rx="27" ry="33" fill="#4b3a44"/>
+  <circle cx="181" cy="240" r="10" fill="#fff"/>
+  <circle cx="200" cy="264" r="5" fill="#fff" opacity=".85"/>
+  <ellipse cx="322" cy="252" rx="27" ry="33" fill="#4b3a44"/>
+  <circle cx="313" cy="240" r="10" fill="#fff"/>
+  <circle cx="332" cy="264" r="5" fill="#fff" opacity=".85"/>
+  <ellipse cx="130" cy="294" rx="30" ry="17" fill="#ffb3c7" opacity=".85"/>
+  <ellipse cx="382" cy="294" rx="30" ry="17" fill="#ffb3c7" opacity=".85"/>
+  <path d="M244 284 Q 256 278 268 284 Q 264 296 256 298 Q 248 296 244 284 Z" fill="#ff8fab"/>
+  <path d="M232 302 Q 244 316 256 304 Q 268 316 280 302" stroke="#7a5c66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M80 266 L128 274 M76 296 L128 294" stroke="#f0c9a4" stroke-width="5" stroke-linecap="round"/>
+  <path d="M432 266 L384 274 M436 296 L384 294" stroke="#f0c9a4" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- 挥挥爪 -->
+  <g transform="rotate(-32 104 366)">
+    <ellipse cx="104" cy="366" rx="32" ry="48" fill="#ffd9ad"/>
+    <ellipse cx="104" cy="374" rx="14" ry="12" fill="#ffb3c7"/>
+    <circle cx="88" cy="346" r="6" fill="#ffb3c7"/>
+    <circle cx="104" cy="340" r="6" fill="#ffb3c7"/>
+    <circle cx="120" cy="346" r="6" fill="#ffb3c7"/>
+  </g>
+
+  <!-- 闪光 -->
+  <path d="M62 104 l 6 13 13 6 -13 6 -6 13 -6 -13 -13 -6 13 -6 z" fill="#ffd35c"/>
+  <path d="M448 98 l 4.5 10 10 4.5 -10 4.5 -4.5 10 -4.5 -10 -10 -4.5 10 -4.5 z" fill="#ff9ebb"/>
+</svg>

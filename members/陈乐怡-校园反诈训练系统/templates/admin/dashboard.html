@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}后台管理 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>后台管理</h1>
+    <p>管理情景剧本、用户与反诈知识内容。</p>
+  </div>
+</div>
+
+<div class="grid grid-4">
+  <div class="card stat-card"><span class="stat-label">注册用户</span><span class="stat-value">{{ data.user_count }}</span><span class="stat-note">其中学生 {{ data.student_count }} 人</span></div>
+  <div class="card stat-card"><span class="stat-label">情景剧本</span><span class="stat-value">{{ data.scenario_count }}</span><span class="stat-note">个</span></div>
+  <div class="card stat-card"><span class="stat-label">完成训练</span><span class="stat-value">{{ data.training_count }}</span><span class="stat-note">次</span></div>
+  <div class="card stat-card"><span class="stat-label">平均成绩</span><span class="stat-value">{{ data.avg_score }}</span><span class="stat-note">分</span></div>
+  <div class="card stat-card"><span class="stat-label">情景评价</span><span class="stat-value">{{ data.review_count }}</span><span class="stat-note">条</span></div>
+  <div class="card stat-card"><span class="stat-label">展示中公告</span><span class="stat-value">{{ data.announcement_count }}</span><span class="stat-note">条</span></div>
+</div>
+
+<div class="section-title">
+  <h2>快捷入口</h2>
+</div>
+<div class="grid grid-3">
+  <a class="card" href="{{ url_for('admin.scenarios') }}" style="text-decoration: none; color: inherit;">
+    <h3 style="margin-top: 0;">情景管理</h3>
+    <p class="stat-note">查看情景状态、上架或下架剧本。</p>
+  </a>
+  <a class="card" href="{{ url_for('admin.users') }}" style="text-decoration: none; color: inherit;">
+    <h3 style="margin-top: 0;">用户管理</h3>
+    <p class="stat-note">查看学生、教师与管理员账号。</p>
+  </a>
+  <a class="card" href="{{ url_for('admin.classes') }}" style="text-decoration: none; color: inherit;">
+    <h3 style="margin-top: 0;">班级管理</h3>
+    <p class="stat-note">查看教师创建的班级、班级码与学生名单。</p>
+  </a>
+  <a class="card" href="{{ url_for('admin.class_applications') }}" style="text-decoration: none; color: inherit;">
+    <h3 style="margin-top: 0;">入班审批</h3>
+    <p class="stat-note">查看学生入班申请，同意或拒绝加入班级。</p>
+  </a>
+  <a class="card" href="{{ url_for('admin.cockpit') }}" style="text-decoration: none; color: inherit;">
+    <h3 style="margin-top: 0;">教师数据驾驶舱</h3>
+    <p class="stat-note">班级风险热力图、趋势与诊断建议大屏。</p>
+  </a>
+  <a class="card" href="{{ url_for('admin.intel_admin') }}" style="text-decoration: none; color: inherit;">
+    <h3 style="margin-top: 0;">反诈情报与模型迭代</h3>
+    <p class="stat-note">审核众包情报、话术聚类预警与模型增量再训练。</p>
+  </a>
+  <a class="card" href="{{ url_for('admin.materials_admin') }}" style="text-decoration: none; color: inherit;">
+    <h3 style="margin-top: 0;">素材审核</h3>
+    <p class="stat-note">审核反诈海报、文案与文档素材，审核后进入素材库。</p>
+  </a>
+  <a class="card" href="{{ url_for('admin.knowledge') }}" style="text-decoration: none; color: inherit;">
+    <h3 style="margin-top: 0;">知识库维护</h3>
+    <p class="stat-note">新增反诈知识条目，供学生查阅。</p>
+  </a>
+  <a class="card" href="{{ url_for('admin.announcements') }}" style="text-decoration: none; color: inherit;">
+    <h3 style="margin-top: 0;">公告管理</h3>
+    <p class="stat-note">发布训练安排与反诈提醒。</p>
+  </a>
+  <a class="card" href="{{ url_for('admin.reviews') }}" style="text-decoration: none; color: inherit;">
+    <h3 style="margin-top: 0;">情景评价</h3>
+    <p class="stat-note">查看学生评分与反馈。</p>
+  </a>
+</div>
+
+<div class="section-title"><h2>最近训练</h2></div>
+{% if data.recent %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>学生</th><th>情景</th><th>得分</th><th>等级</th><th>完成时间</th></tr></thead>
+    <tbody>
+      {% for row in data.recent %}
+      <tr><td>{{ row.real_name }}</td><td>{{ row.title }}</td><td>{{ row.score }}</td><td>{{ row.level }}</td><td>{{ row.finished_at }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">暂无已完成的训练记录。</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #2563EB
+  FontColor #14213D
+}
+
+[主页面模块] as M1
+[训练模块] as M2
+[知识测验模块] as M3
+[学习互动模块] as M4
+[管理模块] as M5
+[认证服务] as S1
+[情景训练服务] as S2
+[评分引擎] as S3
+[统计服务] as S4
+[知识测验服务] as S5
+[学习互动服务] as S6
+[成就与激励服务] as S7
+[数据访问层] as D1
+
+M1 --> S1
+M1 --> S2
+M1 --> S4
+M2 --> S2
+M2 --> S3
+M3 --> S5
+M4 --> S6
+M4 --> S7
+M5 --> S1
+M5 --> S2
+M5 --> S4
+M5 --> S6
+S1 --> D1
+S2 --> S3
+S2 --> D1
+S4 --> D1
+S5 --> D1
+S6 --> D1
+S7 --> S4
+@enduml

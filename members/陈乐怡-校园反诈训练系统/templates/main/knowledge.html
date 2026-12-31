@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}反诈知识 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>反诈知识库</h1>
+    <p>覆盖校园高发骗局类型与基础防护要点，训练前先建立知识框架。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('main.scenarios') }}">去情景训练</a>
+</div>
+
+{% for category, group in items|groupby('category') %}
+<div class="section-title">
+  <h2>{{ category }}</h2>
+  <span class="badge badge-gray">{{ group|length }} 条</span>
+</div>
+<div class="cards">
+  {% for item in group %}
+  <article class="card knowledge-card">
+    <details {% if loop.first %}open{% endif %}>
+      <summary>{{ item.title }}</summary>
+      <p>{{ item.content }}</p>
+    </details>
+  </article>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

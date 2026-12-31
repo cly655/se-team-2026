@@ -1,0 +1,24 @@
+﻿........................................................................ [ 90%]
+........                                                                 [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.13.0-final-0 _______________
+
+Name                           Stmts   Miss  Cover   Missing
+------------------------------------------------------------
+app.py                            40      2    95%   58, 64
+db.py                             26      0   100%
+routes\admin.py                   40      5    88%   37-38, 47, 62-63
+routes\auth.py                    44      1    98%   13
+routes\main.py                    56      6    89%   28-29, 39-41, 71
+routes\training.py                54     10    81%   33-35, 45, 47, 51, 65-67, 79
+routes\utils.py                   20      1    95%   26
+seed_data.py                      26      2    92%   402, 446
+services\auth_service.py          45      0   100%
+services\scenario_service.py      95      8    92%   54, 56, 98, 109, 184, 187, 196, 204
+services\scoring.py               37      3    92%   35, 56, 58
+services\stats_service.py         39      2    95%   117, 129
+------------------------------------------------------------
+TOTAL                            522     40    92%
+Coverage HTML written to dir htmlcov
+Coverage XML written to file coverage.xml
+80 passed in 33.15s

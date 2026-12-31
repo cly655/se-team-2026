@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}情景挑战复盘 · {{ challenge.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>情景挑战复盘</h1>
+    <p>
+      {{ challenge.title }} · {{ run.finished_at }}
+      <span class="badge {{ 'badge-amber' if adaptive else 'badge-gray' }}" style="margin-left: 6px;">{{ '困难模式 · 自适应对手 2.0' if adaptive else '普通模式' }}</span>
+    </p>
+  </div>
+  <div class="hero-actions">
+    {% if adaptive %}
+    <a class="btn btn-solid" href="{{ url_for('challenge.start_mode', mode='hard') }}">再来一局（困难模式）</a>
+    <a class="btn btn-outline" href="{{ url_for('challenge.start_mode', mode='normal') }}">试试普通模式</a>
+    {% else %}
+    <a class="btn btn-solid" href="{{ url_for('challenge.start_mode', mode='normal') }}">再来一局（普通模式）</a>
+    <a class="btn btn-outline" href="{{ url_for('challenge.start_mode', mode='hard') }}">挑战困难模式（自适应对手）</a>
+    {% endif %}
+    <a class="btn btn-outline" href="{{ url_for('challenge.index') }}">切换模式</a>
+    <a class="btn btn-outline" href="{{ url_for('main.scenarios') }}">回到情景训练</a>
+  </div>
+</div>
+
+<div class="result-grid challenge-result-grid">
+  <section class="card score-card">
+    <div class="score-ring" style="--p: {{ summary.score }};">
+      <div class="score-ring-inner">
+        <strong>{{ summary.score }}</strong>
+        <span>综合得分</span>
+      </div>
+    </div>
+    <div class="result-level">{{ summary.level }}</div>
+    <div class="result-sub">{{ challenge.fraud_type }} · {{ summary.turns_count }} 轮对话</div>
+    <img class="result-peep" src="{{ url_for('static', filename='img/characters/xiaohui.svg') }}" alt="反诈小助手">
+
+    <div class="dimension-list">
+      {% for dim in summary.dims %}
+      <div class="dim-row">
+        <div class="dim-head"><span>{{ dim.label }}</span><strong>{{ dim.value }}%</strong></div>
+        <div class="dim-track"><div class="dim-fill tone-{{ dim.tone }}" style="width: {{ dim.value }}%;"></div></div>
+        <span class="dim-note">{{ dim.note }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">AI 总评</h2>
+    <p class="ai-level-desc">{{ summary.level_desc }}</p>
+    <p style="color: var(--muted);">{{ summary.suggestion }}</p>
+
+    <div class="tactic-row">
+      <span class="stat-label">对方用过的套路</span>
+      {% for tactic in challenge.tactics %}
+      <span class="tactic-chip">{{ tactic }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="section-title"><h2 style="font-size: 17px;">逐轮复盘</h2></div>
+    <div class="turn-review-list">
+      {% for item in turns %}
+      <article class="turn-review">
+        <div class="turn-review-head">
+          <span class="badge">第 {{ loop.index }} 轮</span>
+          {% if item.reply_kind == 'text' %}
+          <span class="badge badge-green">自由回答 · AI 评分 {{ item.evaluation.ai_score }} 分</span>
+          {% else %}
+          <span class="badge badge-gray">选项回复</span>
+          {% endif %}
+          <span class="turn-effect-chips">
+            {% for effect in item.effect_items %}
+            <span class="effect-chip {{ 'is-good' if effect.good else 'is-bad' }}">{{ effect.label }} {{ '+' if effect.delta > 0 else '' }}{{ effect.delta }}</span>
+            {% endfor %}
+          </span>
+        </div>
+        <div class="turn-line turn-ai"><span>AI</span><p>{{ item.ai_message }}</p></div>
+        <div class="turn-line turn-user"><span>你</span><p>{{ item.user_reply }}</p></div>
+        <div class="turn-line turn-follow"><span>对方反应</span><p>{{ item.ai_followup }}</p></div>
+        {% if item.reply_kind == 'text' %}
+        <div class="turn-ai-comment"><strong>AI 点评：</strong>{{ item.evaluation.comment }}</div>
+        {% endif %}
+        {% if item.evaluation.insight %}
+        <div class="turn-insight"><strong>复盘提示：</strong>{{ item.evaluation.insight }}</div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if adaptive %}
+  <section class="card" style="grid-column: 1 / -1;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+      <h2 style="margin: 0;">自适应对手复盘</h2>
+      <span class="badge">贝叶斯信念追踪 · UCB 策略选择</span>
+    </div>
+    <div class="adaptive-analysis">
+      {% for line in adaptive.analysis %}<p>{{ line }}</p>{% endfor %}
+    </div>
+    <div class="adaptive-result-grid">
+      <div>
+        <h3>最终策略易感后验</h3>
+        {% for row in adaptive.belief_rows %}
+        <div class="dim-row">
+          <div class="dim-head">
+            <span>{{ row.label }} <small class="stat-note">使用 {{ row.used }} 次 · 得逞 {{ row.success }} / 被识破 {{ row.failure }}</small></span>
+            <strong>{{ row.percent }}%</strong>
+          </div>
+          <div class="dim-track"><div class="dim-fill tone-lavender" style="width: {{ row.percent }}%;"></div></div>
+        </div>
+        {% endfor %}
+      </div>
+      <div>
+        <h3>对手策略轨迹</h3>
+        <div class="adaptive-timeline">
+          {% for item in adaptive.history %}
+          <div class="adaptive-step">
+            <span class="badge badge-gray">第 {{ item.turn }} 轮</span>
+            <strong>{{ item.tactic_label }}</strong>
+            <span class="badge {{ 'badge-red' if item.outcome == 'success' else ('badge-green' if item.outcome == 'failure' else 'badge-gray') }}">{{ item.outcome_label }}</span>
+            <span class="stat-note">后验 {{ (item.expected_before * 100)|round|int }}% → {{ (item.expected_after * 100)|round|int }}%</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="hero-actions" style="margin: 16px 0 0;">
+      <a class="btn btn-solid" href="{{ url_for('challenge.start_mode', mode='hard') }}">再来一局（困难模式）</a>
+      <a class="btn btn-outline" href="{{ url_for('challenge.index') }}">切换模式</a>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

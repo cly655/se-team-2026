@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}学习路径 · 校园反诈训练营{% endblock %}
+{% block content %}
+<style>
+  .path-overview { margin-bottom: 16px; }
+  .path-overview .stat-card strong { display: block; font-size: 24px; color: #7c6cf0; margin: 4px 0; }
+  .path-overview .stat-card span { font-size: 12px; color: #9b7c8b; font-weight: 600; }
+  .path-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
+  .radar-wrap { display: flex; align-items: center; justify-content: center; min-height: 360px; }
+  #radarChart { width: 100%; max-width: 540px; height: auto; display: block; }
+  .path-step { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px dashed #eadff2; }
+  .path-step:last-child { border-bottom: none; }
+  .path-num { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; background: linear-gradient(135deg, #ff9ec1, #ffcf7a); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 12px rgba(255,143,186,.3); }
+  .path-step h4 { margin: 0 0 4px; font-size: 15px; }
+  .path-step p { margin: 0 0 8px; font-size: 13px; color: #7c6a80; line-height: 1.6; }
+  .mastery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .mastery-card { position: relative; padding: 16px; border-radius: 18px; background: #fffafc; border: 2px solid #f6e8f4; }
+  .mastery-card.high { border-color: #c9f0e4; background: #f5fdf9; }
+  .mastery-card.medium { border-color: #ffe7c2; background: #fffaf0; }
+  .mastery-card.low { border-color: #ffd7e2; background: #fff7fa; }
+  .mastery-card h4 { margin: 0 0 6px; font-size: 15px; }
+  .mastery-value { font-size: 26px; font-weight: 800; color: #e85d8a; line-height: 1.1; }
+  .mastery-value small { font-size: 12px; color: #9b7c8b; font-weight: 600; margin-left: 4px; }
+  .mastery-bar { height: 9px; border-radius: 999px; background: #f1e6f0; overflow: hidden; margin: 10px 0; }
+  .mastery-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff9ec1, #7c6cf0); }
+  .mastery-card p { margin: 3px 0; font-size: 12px; color: #8a7890; line-height: 1.6; }
+  .mastery-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .mastery-links a { font-size: 12px; font-weight: 700; color: #7c6cf0; text-decoration: none; }
+  @media (max-width: 980px) { .path-grid { grid-template-columns: 1fr; } .mastery-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .mastery-grid { grid-template-columns: 1fr; } }
+</style>
+<div class="page-head">
+  <div>
+    <h1>我的个性化学习路径</h1>
+    <p>系统用 BKT 贝叶斯知识追踪，根据你的训练与挑战记录估计每类骗局的掌握概率，并推荐下一步练什么。</p>
+  </div>
+  <div class="hero-actions" style="margin: 0;">
+    <a class="btn btn-outline" href="{{ url_for('main.stats') }}">查看训练统计</a>
+    <a class="btn btn-solid" href="{{ url_for('learning.learning_path_view') }}">重新评估</a>
+  </div>
+</div>
+
+<div class="grid grid-4 path-overview">
+  <div class="card stat-card"><span>综合掌握度</span><strong>{{ data.overall }}%</strong><span>12 类骗局平均掌握概率</span></div>
+  <div class="card stat-card"><span>已掌握 / 巩固中 / 待加强</span><strong>{{ data.types|selectattr('tone', 'equalto', 'high')|list|length }} / {{ data.types|selectattr('tone', 'equalto', 'medium')|list|length }} / {{ data.types|selectattr('tone', 'equalto', 'low')|list|length }}</strong><span>动态更新</span></div>
+  <div class="card stat-card"><span>学习证据</span><strong>{{ data.evidence.training_count }} 次训练</strong><span>{{ data.evidence.challenge_count }} 次挑战 · 测验最高 {{ data.evidence.quiz_best }} 分</span></div>
+  <div class="card stat-card"><span>知识追踪模型</span><strong style="font-size: 14px; line-height: 1.5; margin-top: 10px;">BKT 贝叶斯知识追踪</strong><span>离线概率模型 · 可解释</span></div>
+</div>
+
+<div class="path-grid">
+  <section class="card">
+    <div class="badge-row"><span class="badge">掌握度雷达图</span><span class="badge badge-gray">12 类高发骗局</span></div>
+    <div class="radar-wrap">
+      <canvas id="radarChart" width="540" height="440" aria-label="掌握度雷达图"></canvas>
+    </div>
+  </section>
+
+  <div>
+    <section class="card">
+      <h2 style="margin-top: 0;">为你推荐的下一步</h2>
+      <p class="stat-note" style="margin-top: -6px; margin-bottom: 6px;">优先补齐最薄弱类型，再进入挑战与测验检验。</p>
+      {% for step in data.path %}
+      <div class="path-step">
+        <div class="path-num">{{ step.step }}</div>
+        <div style="flex: 1;">
+          <h4>{{ step.title }}</h4>
+          <p>{{ step.desc }}</p>
+          <a class="btn btn-solid btn-sm" href="{{ step.url }}">{{ step.action }}</a>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+    <section class="card" style="margin-top: 14px;">
+      <h3 style="margin-top: 0;">优势与薄弱</h3>
+      <p class="stat-note" style="margin: 0 0 6px;"><strong>掌握最好：</strong>{% for item in data.strongest %}{{ item.fraud_type }}（{{ item.percent }}%）{% if not loop.last %}、{% endif %}{% endfor %}</p>
+      <p class="stat-note" style="margin: 0;"><strong>待加强：</strong>{% for item in data.weakest %}{{ item.fraud_type }}（{{ item.percent }}%）{% if not loop.last %}、{% endif %}{% endfor %}</p>
+    </section>
+  </div>
+</div>
+
+<div class="section-title"><h2>各诈骗类型掌握度</h2></div>
+<div class="mastery-grid">
+  {% for item in data.types %}
+  <div class="mastery-card {{ item.tone }}">
+    <div class="badge-row" style="margin-bottom: 6px;">
+      <span class="badge badge-gray">{{ {'high': '已掌握', 'medium': '巩固中', 'low': '待加强'}[item.tone] }}</span>
+      <span class="badge badge-gray">{{ item.attempts }} 次学习证据</span>
+    </div>
+    <h4>{{ item.fraud_type }}</h4>
+    <div class="mastery-value">{{ item.percent }}<small>% 掌握概率</small></div>
+    <div class="mastery-bar"><i style="width: {{ item.percent }}%;"></i></div>
+    <p>平均分：{{ item.avg_score if item.avg_score else '暂无' }}{% if item.avg_score %} 分{% endif %}</p>
+    <p>推荐知识：{{ item.knowledge_title }}</p>
+    <div class="mastery-links">
+      {% if item.scenario_id %}<a href="{{ url_for('main.scenario_detail', scenario_id=item.scenario_id) }}">推荐情景：{{ item.scenario_title }}</a>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<script id="pathData" type="application/json">{{ data|tojson }}</script>
+<script src="{{ url_for('static', filename='js/learning_path.js') }}"></script>
+{% endblock %}

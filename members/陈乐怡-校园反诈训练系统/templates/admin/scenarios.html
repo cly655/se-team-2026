@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}情景管理 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>情景管理</h1>
+    <p>上架或下架情景剧本。下架后学生端不可见，但历史训练记录保留。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">返回后台</a>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>编号</th><th>情景名称</th><th>诈骗类型</th><th>难度</th><th>训练人次</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for scenario in scenarios %}
+      <tr>
+        <td>{{ scenario.id }}</td>
+        <td>{{ scenario.code }}</td>
+        <td>{{ scenario.title }}</td>
+        <td>{{ scenario.fraud_type }}</td>
+        <td>{{ scenario.difficulty }}</td>
+        <td>{{ scenario.training_count }}</td>
+        <td>
+          {% if scenario.status == 1 %}
+          <span class="badge badge-green">已上架</span>
+          {% else %}
+          <span class="badge badge-red">已下架</span>
+          {% endif %}
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('admin.toggle', scenario_id=scenario.id) }}">
+            <button class="btn btn-sm {{ 'btn-danger' if scenario.status == 1 else 'btn-outline' }}" type="submit">
+              {{ '下架' if scenario.status == 1 else '上架' }}
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

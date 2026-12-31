@@ -1,0 +1,100 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 150
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #2563EB
+  HeaderBackgroundColor #EFF6FF
+  FontColor #14213D
+}
+
+class "用户 User" as User {
+  - id : int
+  - username : String
+  - password_hash : String
+  - real_name : String
+  - role : String
+  - class_name : String
+  + check_password(pwd) : boolean
+}
+
+class "情景剧本 Scenario" as Scenario {
+  - id : int
+  - code : String
+  - title : String
+  - fraud_type : String
+  - description : String
+  - difficulty : String
+  - status : int
+}
+
+class "剧情节点 SceneNode" as SceneNode {
+  - id : int
+  - node_key : String
+  - speaker : String
+  - content : String
+  - is_ending : boolean
+  - risk_tip : String
+}
+
+class "情景选项 SceneOption" as SceneOption {
+  - id : int
+  - option_text : String
+  - score : int
+  - next_node_key : String
+  - feedback : String
+  - is_risky : boolean
+}
+
+class "训练记录 TrainingRecord" as TrainingRecord {
+  - id : int
+  - points : int
+  - score : int
+  - level : String
+  - status : String
+  - current_node : String
+  - decisions : int
+  - risky_count : int
+  + is_finished() : boolean
+}
+
+class "训练答案 TrainingAnswer" as TrainingAnswer {
+  - id : int
+  - node_key : String
+  - score : int
+  - is_risky : boolean
+  - feedback : String
+}
+
+class "反诈知识 Knowledge" as Knowledge {
+  - id : int
+  - title : String
+  - category : String
+  - content : String
+}
+
+class "评分引擎 ScoreEngine" as ScoreEngine {
+  + normalize_score(points, decisions) : int
+  + grade(score) : String
+  + summarize(answers) : Map
+}
+
+class "情景训练服务 ScenarioService" as ScenarioService {
+  + start_training(userId, scenarioId) : int
+  + submit_option(recordId, optionId, userId) : Map
+  + build_training_result(recordId, userId) : Map
+  + validate_scenario_graph(scenarioId) : boolean
+}
+
+User "1" -- "0..*" TrainingRecord : 发起
+Scenario "1" -- "0..*" SceneNode : 包含
+SceneNode "1" -- "0..*" SceneOption : 提供
+Scenario "1" -- "0..*" TrainingRecord : 对应
+TrainingRecord "1" -- "0..*" TrainingAnswer : 记录
+SceneOption "1" -- "0..*" TrainingAnswer : 被选择
+ScenarioService ..> ScoreEngine : 调用
+ScenarioService ..> TrainingRecord : 管理
+@enduml

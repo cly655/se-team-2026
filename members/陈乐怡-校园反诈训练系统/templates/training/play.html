@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ record.title }} · 情景训练{% endblock %}
+{% block content %}
+<div class="sim-layout">
+  <section class="sim-stage">
+    <div class="phone-frame">
+      <div class="phone-status">
+        <span>09:41</span>
+        <span class="phone-status-right">5G · 模拟中</span>
+      </div>
+
+      <div class="sim-contact">
+        <div class="contact-avatar">
+          <img src="{{ url_for('static', filename='img/characters/' ~ speaker_avatar) }}" alt="对话角色">
+        </div>
+        <div class="contact-meta">
+          <strong>{{ record.title }}</strong>
+          <span>{{ record.fraud_type }} · {{ record.difficulty }}</span>
+        </div>
+        <span class="live-pill"><i></i>对方在线</span>
+      </div>
+
+      <div class="sim-progress">
+        <span>第 {{ record.decisions + 1 }} 个决策</span>
+        <div class="progress-track"><div class="progress-fill" style="width: {{ progress }}%;"></div></div>
+        <span>已做 {{ record.decisions }} 次选择</span>
+      </div>
+
+      {% if last_answer %}
+      <div class="consequence-card {{ 'is-risky' if last_answer.is_risky else 'is-safe' }}">
+        <div class="consequence-label">
+          {{ '高风险选择 · 上次反馈' if last_answer.is_risky else '安全选择 · 上次反馈' }}
+        </div>
+        <div class="consequence-title">{{ last_answer.option_text }}</div>
+        <div class="consequence-text">{{ last_answer.feedback }}</div>
+      </div>
+      {% endif %}
+
+      <div class="sim-chat">
+        {% set lines = node.content.split('\n') %}
+        {% for line in lines %}
+        <div class="bubble-row incoming" style="--i: {{ loop.index0 }};">
+          <div class="bubble-avatar">
+            <img src="{{ url_for('static', filename='img/characters/' ~ speaker_avatar) }}" alt="">
+          </div>
+          <div class="bubble-wrap">
+            {% if loop.first %}<div class="speaker">{{ node.speaker }}</div>{% endif %}
+            <div class="bubble-text">{{ line }}</div>
+          </div>
+        </div>
+        {% endfor %}
+        {% if not node.is_ending %}
+        <div class="typing-row">
+          <span class="typing-dots"><i></i><i></i><i></i></span>
+          对方正在等待你的回复
+        </div>
+        {% endif %}
+      </div>
+
+      {% if not node.is_ending %}
+      <div class="reply-box">
+        <div class="reply-head">
+          <h2>你会怎么做？</h2>
+          <span>选择你的回复，剧情会继续推进</span>
+        </div>
+        <form method="post" action="{{ url_for('training.choose', record_id=record.id) }}" class="option-list">
+          {% for option in options %}
+          <button class="option-btn" type="submit" name="option_id" value="{{ option.id }}">
+            <span class="option-letter">{{ 'ABCD'[loop.index0] }}</span>
+            <span class="option-text">{{ option.option_text }}</span>
+            <span class="option-arrow" aria-hidden="true">→</span>
+          </button>
+          {% endfor %}
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="sim-aside">
+    <div class="aside-card mascot-card">
+      <img class="aside-mascot" src="{{ url_for('static', filename='img/characters/xiaohui.svg') }}" alt="反诈小助手">
+      <div>
+        <h3>反诈小助手</h3>
+        <p>别急着转钱，先停三秒，问一句“为什么要我转账？”</p>
+      </div>
+    </div>
+
+    <div class="aside-card risk-card">
+      <h3>风险状态</h3>
+      <div class="risk-meter"><div class="risk-fill" style="width: {{ safe_percent }}%;"></div></div>
+      <div class="risk-meta">
+        <span>当前警惕值</span>
+        <strong>{{ safe_percent }}%</strong>
+      </div>
+      <p class="stat-note">高风险选择 {{ record.risky_count }} 次 · 每次选择都会影响结局</p>
+    </div>
+
+    {% if node.risk_tip %}
+    <details class="aside-card hint-card">
+      <summary>查看当前节点提示</summary>
+      <p>{{ node.risk_tip }}</p>
+    </details>
+    {% endif %}
+
+    <div class="aside-card">
+      <h3>训练提示</h3>
+      <ul>
+        <li>凡是要求先垫付、转账、交保证金的，先停下来想一想。</li>
+        <li>短信验证码、银行卡密码、身份证号绝不透露。</li>
+        <li>屏幕共享可能泄露你的全部操作，谨慎开启。</li>
+        <li>拿不准时，拨打 96110 或向辅导员核实。</li>
+      </ul>
+    </div>
+
+    <div class="aside-card">
+      <h3>本次记录</h3>
+      <div class="meta-row" style="flex-direction: column; gap: 6px;">
+        <span>记录编号：#{{ record.id }}</span>
+        <span>开始时间：{{ record.started_at }}</span>
+        <span>状态：进行中</span>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

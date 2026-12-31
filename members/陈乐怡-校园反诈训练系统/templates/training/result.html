@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}训练结果 · {{ record.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>训练结果</h1>
+    <p>{{ record.title }} · {{ record.finished_at }}</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('main.stats') }}">查看训练统计</a>
+</div>
+
+<div class="result-grid">
+  <section class="card score-card">
+    <div class="score-ring" style="--p: {{ summary.score }};">
+      <div class="score-ring-inner">
+        <strong>{{ summary.score }}</strong>
+        <span>综合得分</span>
+      </div>
+    </div>
+    <div class="result-level">{{ summary.level }}</div>
+    <div class="result-sub">{{ record.fraud_type }} · {{ record.difficulty }}</div>
+    <img class="result-peep" src="{{ url_for('static', filename='img/characters/xiaohui.svg') }}" alt="反诈小助手">
+
+    <div class="grid grid-3" style="margin-top: 24px; gap: 10px; text-align: left;">
+      <div class="stat-card">
+        <span class="stat-label">决策次数</span>
+        <span class="stat-value" style="font-size: 22px;">{{ summary.decisions }}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">高风险选择</span>
+        <span class="stat-value" style="font-size: 22px;">{{ summary.risky_count }}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">累计得分</span>
+        <span class="stat-value" style="font-size: 22px;">{{ summary.points }}/{{ summary.max_points }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">改进建议</h2>
+    <p style="color: var(--muted);">{{ summary.suggestion }}</p>
+
+    <div class="section-title"><h2 style="font-size: 17px;">答题复盘</h2></div>
+    <div class="review-list">
+      {% for answer in answers %}
+      <div class="review-item {{ 'risky' if answer.is_risky else '' }}">
+        <span class="review-score">{{ answer.score }} / 20</span>
+        <div class="review-title">{{ answer.option_text }}</div>
+        <div class="review-feedback">{{ answer.feedback }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="hero-actions" style="margin-top: 22px;">
+      <form method="post" action="{{ url_for('training.start', scenario_id=record.scenario_id) }}">
+        <button class="btn btn-solid" type="submit">再练一次</button>
+      </form>
+      <form method="post" action="{{ url_for('learning.toggle_favorite_view', scenario_id=record.scenario_id) }}">
+        <input type="hidden" name="next" value="{{ url_for('training.result', record_id=record.id) }}">
+        <button class="favorite-btn {{ 'active' if is_favorite else '' }}" type="submit">
+          {{ '取消收藏' if is_favorite else '收藏情景' }}
+        </button>
+      </form>
+      <a class="btn btn-outline" href="{{ url_for('main.scenarios') }}">选择其他情景</a>
+      <a class="btn btn-outline" href="{{ url_for('main.knowledge') }}">复习反诈知识</a>
+    </div>
+
+    <div class="section-title"><h2 style="font-size: 17px;">为这个情景评分</h2></div>
+    <form method="post" action="{{ url_for('learning.review_scenario', scenario_id=record.scenario_id) }}" class="review-form">
+      <div class="grid grid-3" style="gap: 10px;">
+        <div class="field" style="grid-column: span 1;">
+          <label for="rating">评分</label>
+          <select id="rating" name="rating" required>
+            {% for value in [5, 4, 3, 2, 1] %}
+            <option value="{{ value }}" {{ 'selected' if my_review and my_review.rating == value else '' }}>{{ value }} 星</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="comment">评价（选填）</label>
+          <textarea id="comment" name="comment" placeholder="这个情景对你有什么帮助？">{{ my_review.comment if my_review else '' }}</textarea>
+        </div>
+      </div>
+      <button class="btn btn-outline" type="submit">{{ '更新评价' if my_review else '提交评价' }}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="256" height="256" fill="none">
+  <!-- 围薄荷围巾的开心小狐狸 -->
+  <path d="M356 442 C 440 456 490 396 466 316" stroke="#ffb27d" stroke-width="56" stroke-linecap="round"/>
+  <circle cx="466" cy="316" r="27" fill="#fff7ec"/>
+
+  <ellipse cx="256" cy="406" rx="116" ry="90" fill="#ffb27d"/>
+  <ellipse cx="256" cy="432" rx="70" ry="54" fill="#fff7ec"/>
+  <ellipse cx="192" cy="482" rx="36" ry="21" fill="#ff9f66"/>
+  <ellipse cx="320" cy="482" rx="36" ry="21" fill="#ff9f66"/>
+
+  <!-- 尖耳朵 -->
+  <path d="M112 204 Q 88 116 98 58 Q 104 44 120 52 Q 192 80 236 142 Z" fill="#ffb27d"/>
+  <path d="M136 172 Q 122 122 124 88 Q 130 78 142 84 Q 184 102 208 140 Z" fill="#fff3e2"/>
+  <path d="M400 204 Q 424 116 414 58 Q 408 44 392 52 Q 320 80 276 142 Z" fill="#ffb27d"/>
+  <path d="M376 172 Q 390 122 388 88 Q 382 78 370 84 Q 328 102 304 140 Z" fill="#fff3e2"/>
+
+  <ellipse cx="256" cy="238" rx="154" ry="130" fill="#ffb27d"/>
+
+  <!-- 白色脸颊 -->
+  <ellipse cx="198" cy="300" rx="78" ry="54" fill="#fff7ec"/>
+  <ellipse cx="314" cy="300" rx="78" ry="54" fill="#fff7ec"/>
+
+  <!-- 开心眯眯眼 -->
+  <path d="M170 246 Q 194 222 218 246" stroke="#4b3a44" stroke-width="10" stroke-linecap="round"/>
+  <path d="M294 246 Q 318 222 342 246" stroke="#4b3a44" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="130" cy="298" rx="28" ry="16" fill="#ffb3c7" opacity=".8"/>
+  <ellipse cx="382" cy="298" rx="28" ry="16" fill="#ffb3c7" opacity=".8"/>
+  <ellipse cx="256" cy="286" rx="15" ry="11" fill="#5a4038"/>
+  <path d="M236 304 Q 246 318 256 306 Q 266 318 276 304" stroke="#7a5c66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 薄荷围巾 -->
+  <path d="M204 360 Q 256 380 308 360 L 256 420 Z" fill="#7fe0c4"/>
+  <circle cx="256" cy="372" r="12" fill="#5fd0b2"/>
+
+  <!-- 闪光 -->
+  <path d="M62 110 l 6 13 13 6 -13 6 -6 13 -6 -13 -13 -6 13 -6 z" fill="#ffd35c"/>
+  <path d="M448 104 l 4.5 10 10 4.5 -10 4.5 -4.5 10 -4.5 -10 -10 -4.5 10 -4.5 z" fill="#ff9ebb"/>
+</svg>

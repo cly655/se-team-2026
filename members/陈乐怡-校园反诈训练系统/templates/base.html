@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}校园反诈情景模拟与训练系统{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/characters/xiaohui.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5 4.5 5.4v6.1c0 4.7 3.2 8.9 7.5 10 4.3-1.1 7.5-5.3 7.5-10V5.4L12 2.5Z"
+                  stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="m8.6 11.9 2.3 2.3 4.6-4.7" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        校园反诈训练营
+      </a>
+
+      {% if current_user %}
+      {% set ep = request.endpoint or '' %}
+      <nav class="nav">
+        <a class="{{ 'active' if ep == 'main.index' else '' }}" href="{{ url_for('main.index') }}">首页</a>
+        <div class="nav-group nav-group-practice" role="group" aria-label="训练与创作">
+          <a class="{{ 'active' if ep.startswith('main.scenario') or ep.startswith('training.') else '' }}"
+             href="{{ url_for('main.scenarios') }}">情景训练</a>
+          <a class="{{ 'active' if ep.startswith('challenge.') else '' }}"
+             href="{{ url_for('challenge.index') }}">情景挑战</a>
+          <a class="{{ 'active' if ep == 'main.knowledge' else '' }}" href="{{ url_for('main.knowledge') }}">反诈知识</a>
+          <a class="{{ 'active' if ep.startswith('quiz.') else '' }}" href="{{ url_for('quiz.quiz') }}">知识测验</a>
+          <a class="{{ 'active' if ep == 'learning.material_gallery' else '' }}"
+             href="{{ url_for('learning.material_gallery') }}">素材共创工坊</a>
+        </div>
+        <div class="nav-group nav-group-ai" role="group" aria-label="检测与情报">
+          <a class="{{ 'active' if ep == 'main.scam_lab' else '' }}" href="{{ url_for('main.scam_lab') }}">AI 话术检测</a>
+          <a class="{{ 'active' if ep == 'main.url_lab' else '' }}" href="{{ url_for('main.url_lab') }}">钓鱼链接检测</a>
+          <a class="{{ 'active' if ep == 'learning.intel_center' else '' }}"
+             href="{{ url_for('learning.intel_center') }}">反诈情报中心</a>
+        </div>
+        <div class="nav-dropdown nav-personal">
+          <button class="nav-dropbtn {{ 'active' if ep in ['main.profile', 'main.stats', 'main.knowledge_graph', 'learning.learning_path_view', 'learning.material_studio', 'learning.history', 'learning.review', 'learning.achievements_view', 'learning.leaderboard_view', 'learning.favorites', 'learning.announcements'] else '' }}" type="button">个人与成长 ▾</button>
+          <div class="nav-menu">
+            <a class="{{ 'active' if ep == 'main.profile' else '' }}" href="{{ url_for('main.profile') }}">个人中心</a>
+            <a class="{{ 'active' if ep == 'main.stats' else '' }}" href="{{ url_for('main.stats') }}">训练统计</a>
+            <a href="{{ url_for('main.knowledge_graph') }}">反诈知识图谱</a>
+            <a href="{{ url_for('learning.learning_path_view') }}">学习路径</a>
+            <a href="{{ url_for('learning.material_studio') }}">素材创作工坊</a>
+            <a href="{{ url_for('learning.history') }}">训练记录</a>
+            <a href="{{ url_for('learning.review') }}">错题本</a>
+            <a href="{{ url_for('learning.achievements_view') }}">成就徽章</a>
+            <a href="{{ url_for('learning.leaderboard_view') }}">班级排行</a>
+            <a href="{{ url_for('learning.favorites') }}">我的收藏</a>
+            <a href="{{ url_for('learning.announcements') }}">公告</a>
+          </div>
+        </div>
+        {% if current_user.role in ('teacher', 'admin') %}
+        <div class="nav-group nav-group-role" role="group" aria-label="教学管理">
+        <a class="{{ 'active' if ep == 'admin.cockpit' else '' }}" href="{{ url_for('admin.cockpit') }}">数据驾驶舱</a>
+        <a class="{{ 'active' if ep == 'admin.classes' else '' }}" href="{{ url_for('admin.classes') }}">{{ '我的班级' if current_user.role == 'teacher' else '全部班级' }}</a>
+        <a class="{{ 'active' if ep == 'admin.class_applications' else '' }}"
+           href="{{ url_for('admin.class_applications') }}">入班审批{% if pending_class_count %}（{{ pending_class_count }}）{% endif %}</a>
+        {% if current_user.role == 'admin' %}
+        <a class="{{ 'active' if ep.startswith('admin.') and ep not in ('admin.class_applications', 'admin.cockpit', 'admin.classes') else '' }}" href="{{ url_for('admin.dashboard') }}">后台管理</a>
+        {% endif %}
+        </div>
+        {% endif %}
+      </nav>
+      <div class="userbox">
+        <span class="avatar">{{ current_user.real_name[:1] }}</span>
+        <span class="user-meta">
+          <strong><a href="{{ url_for('main.profile') }}" style="color: inherit; text-decoration: none;">{{ current_user.real_name }}</a></strong>
+          <span>{{ {'admin': '系统管理员', 'teacher': '教师', 'student': '学生'}.get(current_user.role, current_user.role) }}</span>
+        </span>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('main.profile') }}">个人中心</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('auth.logout') }}">退出</a>
+      </div>
+      {% else %}
+      <nav class="nav"></nav>
+      <div class="userbox">
+        <a class="btn btn-outline btn-sm" href="{{ url_for('auth.login') }}">登录</a>
+        <a class="btn btn-solid btn-sm" href="{{ url_for('auth.register_view') }}">注册</a>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-stack">
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <span>校园反诈情景模拟与训练系统 · 软件工程课程设计</span>
+    <span>暨南大学 网络空间安全学院 · 2026</span>
+  </footer>
+
+  {% if current_user %}
+  <div class="assistant-widget" id="assistantWidget">
+    <section class="assistant-panel" id="assistantPanel" aria-hidden="true">
+      <header class="assistant-head">
+        <div class="assistant-title">
+          <strong>AI 反诈问答助手</strong>
+          <span>本地知识检索 · 引用溯源</span>
+        </div>
+        <button class="assistant-close" id="assistantClose" type="button" aria-label="关闭问答面板">×</button>
+      </header>
+      <div class="assistant-messages" id="assistantMessages">
+        <div class="assistant-msg is-bot">
+          <p>你好，我是反诈问答助手。可以问我骗局套路、可疑短信是不是诈骗，或者被骗后该怎么办，我会给出知识库引用。</p>
+          <div class="assistant-chips">
+            <button type="button" data-question="刷单返利为什么都是诈骗？">刷单返利</button>
+            <button type="button" data-question="接到自称客服退款的电话怎么办？">冒充客服</button>
+            <button type="button" data-question="我被骗了已经转账怎么办？">被骗求助</button>
+            <button type="button" data-question="帮我看看这条短信是不是诈骗：您好，您的快递破损可三倍理赔，请下载理赔助手并提供验证码。">识别可疑短信</button>
+          </div>
+        </div>
+      </div>
+      <form class="assistant-form" id="assistantForm">
+        <input id="assistantQuestion" type="text" maxlength="300" autocomplete="off"
+               placeholder="输入问题，例如：兼职先交押金靠谱吗？">
+        <button class="btn btn-solid btn-sm" type="submit" id="assistantSend">发送</button>
+      </form>
+    </section>
+    <button class="assistant-toggle" id="assistantToggle" type="button" aria-label="打开 AI 反诈问答助手">
+      <img src="{{ url_for('static', filename='img/characters/xiaohui.svg') }}" alt="">
+      <span>AI 问答</span>
+    </button>
+  </div>
+  {% else %}
+  <div class="mascot-widget" id="mascotWidget">
+    <div class="mascot-bubble">拿不准的时候，先停三秒，拨打 96110 问问喵～</div>
+    <button class="mascot-toggle" type="button" aria-label="打开反诈小助手提示">
+      <img src="{{ url_for('static', filename='img/characters/xiaohui.svg') }}" alt="">
+    </button>
+  </div>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% if current_user %}<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>{% endif %}
+</body>
+</html>

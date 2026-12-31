@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}入班审批 · 校园反诈训练营{% endblock %}
+{% block content %}
+{% set status_names = {'pending': '待审核', 'approved': '已通过', 'rejected': '已拒绝'} %}
+<div class="page-head">
+  <div>
+    <h1>入班审批</h1>
+    {% if reviewer.role == 'teacher' %}
+    <p>你创建的班级：<strong>{{ owned_classes|join('、') if owned_classes else '尚未创建班级' }}</strong> · 只显示你所带班级的入班申请，同意后学生自动加入班级。</p>
+    {% else %}
+    <p>管理员可查看全部班级的入班申请，同意后学生自动加入对应班级。</p>
+    {% endif %}
+  </div>
+  <div class="hero-actions" style="margin: 0;">
+    {% if reviewer.role == 'teacher' %}
+    <a class="btn btn-outline" href="{{ url_for('admin.classes') }}">我的班级</a>
+    {% else %}
+    <a class="btn btn-outline" href="{{ url_for('admin.classes') }}">全部班级</a>
+    <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">返回后台</a>
+    {% endif %}
+    <a class="btn btn-outline" href="{{ url_for('main.profile') }}">个人中心</a>
+  </div>
+</div>
+
+<div class="hero-actions" style="margin: 0 0 18px;">
+  {% for key, label in [('pending', '待审核'), ('approved', '已通过'), ('rejected', '已拒绝'), ('all', '全部')] %}
+  <a class="btn {{ 'btn-solid' if status_filter == key else 'btn-outline' }} btn-sm"
+     href="{{ url_for('admin.class_applications', status=key) }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if items %}
+{% for item in items %}
+<section class="card" style="margin-bottom: 14px;">
+  <div class="badge-row">
+    <span class="badge">{{ item.class_name }}</span>
+    <span class="badge {{ 'badge-amber' if item.status == 'pending' else ('badge-green' if item.status == 'approved' else 'badge-red') }}">
+      {{ status_names.get(item.status, item.status) }}
+    </span>
+    {% if item.current_class %}
+    <span class="badge badge-gray">当前班级：{{ item.current_class }}</span>
+    {% else %}
+    <span class="badge badge-gray">尚未加入班级</span>
+    {% endif %}
+    <span class="badge badge-gray">{{ item.created_at }}</span>
+  </div>
+  <h3 style="margin: 10px 0 6px;">
+    {{ item.student_name }} <span class="stat-note">（{{ item.username }}）</span>
+  </h3>
+  <p class="stat-note" style="margin: 0 0 6px;">
+    学号/工号：{{ item.student_no or '未填写' }} · 专业：{{ item.major or '未填写' }} ·
+    手机：{{ item.phone or '未填写' }} · 邮箱：{{ item.email or '未填写' }}
+  </p>
+  {% if item.reason %}
+  <p style="margin: 0 0 8px;">申请说明：{{ item.reason }}</p>
+  {% endif %}
+  {% if item.status == 'pending' %}
+  <form method="post" class="hero-actions" style="margin-top: 12px; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <input type="hidden" name="application_id" value="{{ item.id }}">
+    <input type="hidden" name="status_filter" value="{{ status_filter }}">
+    <input name="note" maxlength="100" placeholder="审批备注（选填，例如：欢迎加入 1 班）"
+           style="flex: 1; min-width: 220px; padding: 10px 12px; border-radius: 12px; border: 2px solid #ffdbe8; font: inherit; background: #fffafc;">
+    <button class="btn btn-solid" type="submit" name="decision" value="approve">同意入班</button>
+    <button class="btn btn-outline" type="submit" name="decision" value="reject">拒绝</button>
+  </form>
+  {% else %}
+  <p class="stat-note" style="margin: 8px 0 0;">
+    审核人：{{ item.reviewer_name or '老师' }} · {{ item.reviewed_at or '' }}{% if item.review_note %} · 备注：{{ item.review_note }}{% endif %}
+  </p>
+  {% endif %}
+</section>
+{% endfor %}
+{% else %}
+<div class="empty">
+  {% if status_filter == 'pending' %}目前没有待审核的入班申请。
+  {% elif status_filter == 'approved' %}还没有已通过的入班申请。
+  {% elif status_filter == 'rejected' %}还没有被拒绝的入班申请。
+  {% else %}还没有入班申请记录。{% endif %}
+</div>
+{% endif %}
+{% endblock %}

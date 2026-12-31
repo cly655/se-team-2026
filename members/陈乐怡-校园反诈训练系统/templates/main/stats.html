@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}训练统计 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>训练统计</h1>
+    <p>查看个人反诈能力变化，教师与管理员可查看班级整体训练情况。</p>
+  </div>
+  {% if class_data %}
+  <form method="get">
+    <select name="class" onchange="this.form.submit()" style="padding: 9px 12px; border-radius: 9px; border: 1.5px solid var(--line); font: inherit; background: #fff;">
+      {% for name in class_names %}
+      <option value="{{ name }}" {{ 'selected' if class_data.class_name == name else '' }}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  {% endif %}
+</div>
+
+<div class="hero-actions" style="margin-bottom: 18px;">
+  <a class="btn btn-outline btn-sm" href="{{ url_for('learning.export_stats') }}">导出个人记录 CSV</a>
+  <a class="btn btn-outline btn-sm" href="{{ url_for('learning.history') }}">训练记录</a>
+  <a class="btn btn-outline btn-sm" href="{{ url_for('learning.achievements_view') }}">成就徽章</a>
+  <a class="btn btn-outline btn-sm" href="{{ url_for('learning.certificate') }}">学习证书</a>
+</div>
+
+<div class="grid grid-4">
+  <div class="card stat-card"><span class="stat-label">已完成训练</span><span class="stat-value">{{ personal.total }}</span><span class="stat-note">次</span></div>
+  <div class="card stat-card"><span class="stat-label">平均成绩</span><span class="stat-value">{{ personal.avg }}</span><span class="stat-note">分（百分制）</span></div>
+  <div class="card stat-card"><span class="stat-label">最高成绩</span><span class="stat-value">{{ personal.best }}</span><span class="stat-note">分</span></div>
+  <div class="card stat-card"><span class="stat-label">高风险选择</span><span class="stat-value">{{ personal.risky_total }}</span><span class="stat-note">次</span></div>
+  <div class="card stat-card"><span class="stat-label">知识测验</span><span class="stat-value">{{ personal.quiz_count }}</span><span class="stat-note">次</span></div>
+  <div class="card stat-card"><span class="stat-label">测验最高分</span><span class="stat-value">{{ personal.quiz_best }}</span><span class="stat-note">分</span></div>
+</div>
+
+<div class="grid" style="grid-template-columns: 1fr 1fr; margin-top: 18px;">
+  <section class="card">
+    <h3 style="margin-top: 0;">成绩等级分布</h3>
+    {% for level in ['优秀', '良好', '合格', '待提升'] %}
+    {% set count = personal.levels.get(level, 0) %}
+    <div class="bar-row">
+      <span>{{ level }}</span>
+      <div class="bar-track"><div class="bar-fill" style="width: {{ (count / personal.total * 100) if personal.total else 0 }}%;"></div></div>
+      <span>{{ count }} 次</span>
+    </div>
+    {% endfor %}
+    {% if not personal.total %}<p class="stat-note">完成一次训练后即可看到分布。</p>{% endif %}
+  </section>
+  <section class="card">
+    <h3 style="margin-top: 0;">训练类型分布</h3>
+    {% if personal.types %}
+      {% for name, count in personal.types.items() %}
+      <div class="bar-row">
+        <span style="font-size: 12px;">{{ name }}</span>
+        <div class="bar-track"><div class="bar-fill" style="width: {{ count / personal.total * 100 }}%;"></div></div>
+        <span>{{ count }} 次</span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="stat-note">暂无训练类型数据。</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="section-title"><h2>个人训练记录</h2></div>
+{% if personal.records %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>情景</th><th>诈骗类型</th><th>得分</th><th>等级</th><th>完成时间</th><th></th></tr></thead>
+    <tbody>
+      {% for record in personal.records %}
+      <tr>
+        <td>{{ record.title }}</td>
+        <td>{{ record.fraud_type }}</td>
+        <td><strong>{{ record.score }}</strong></td>
+        <td><span class="badge {{ 'badge-green' if record.level == '优秀' else 'badge-amber' if record.level in ['良好','合格'] else 'badge-red' }}">{{ record.level }}</span></td>
+        <td>{{ record.finished_at }}</td>
+        <td><a class="btn btn-outline btn-sm" href="{{ url_for('training.result', record_id=record.id) }}">查看复盘</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">还没有完成的训练，先去 <a href="{{ url_for('main.scenarios') }}">情景训练</a> 练一局吧。</div>
+{% endif %}
+
+{% if class_data %}
+<div class="section-title"><h2>班级训练概览 · {{ class_data.class_name }}</h2></div>
+<div class="grid grid-4">
+  <div class="card stat-card"><span class="stat-label">参与学生</span><span class="stat-value">{{ class_data.active_count }}</span><span class="stat-note">人</span></div>
+  <div class="card stat-card"><span class="stat-label">班级平均分</span><span class="stat-value">{{ class_data.class_avg }}</span><span class="stat-note">分</span></div>
+  <div class="card stat-card"><span class="stat-label">及格率</span><span class="stat-value">{{ class_data.pass_rate }}%</span><span class="stat-note">平均分 ≥ 60</span></div>
+  <div class="card stat-card"><span class="stat-label">训练总次数</span><span class="stat-value">{{ class_data.students|sum(attribute='total') }}</span><span class="stat-note">次</span></div>
+</div>
+
+<div class="grid" style="grid-template-columns: 1.2fr 0.8fr; margin-top: 18px;">
+  <section class="card">
+    <h3 style="margin-top: 0;">学生训练明细</h3>
+    <div class="table-wrap" style="border: none;">
+      <table>
+        <thead><tr><th>学生</th><th>训练次数</th><th>平均分</th><th>最高分</th></tr></thead>
+        <tbody>
+          {% for row in class_data.students %}
+          <tr><td>{{ row.real_name }}</td><td>{{ row.total }}</td><td>{{ row.avg_score }}</td><td>{{ row.best_score }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card">
+    <h3 style="margin-top: 0;">高频风险选择</h3>
+    {% if class_data.risks %}
+      {% for risk in class_data.risks %}
+      <div style="padding: 10px 0; border-bottom: 1px solid var(--line);">
+        <div style="font-size: 13px; font-weight: 700;">{{ risk.option_text }}</div>
+        <div class="stat-note">{{ risk.title }} · 被选择 {{ risk.times }} 次</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="stat-note">暂无风险选择记录。</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="section-title"><h2>各诈骗类型训练表现</h2></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>诈骗类型</th><th>训练次数</th><th>平均分</th></tr></thead>
+    <tbody>
+      {% for row in class_data.types %}
+      <tr><td>{{ row.fraud_type }}</td><td>{{ row.total }}</td><td>{{ row.avg_score }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

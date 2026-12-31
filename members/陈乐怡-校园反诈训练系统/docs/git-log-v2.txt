@@ -1,0 +1,24 @@
+﻿*   1e892e4 (HEAD -> master) merge: 发布 v2.0，合并知识测验与学习互动功能
+|\  
+| *   a1af14e (dev) merge: 合并学习互动与激励功能到 dev（解决 app/schema/seed 冲突）
+| |\  
+| | * c11953a (feature/engagement) feat: 增加训练记录、错题本、收藏、评价、成就、排行、公告、证书与导出
+| |/  
+|/|   
+| * fec446c merge: 合并知识测验模块到 dev
+|/| 
+| * 6448e08 (feature/quiz) feat: 增加反诈知识测验模块（随机抽题、判分、解析）
+|/  
+* 2aa5baa docs: 修正报告中的页面、路由与测试用例数字
+* bbc9b0f docs: 统一表格宽度，避免文档排版溢出
+* eaae5df docs: 校准报告中的提交记录与调研题量
+* 3cf7e6d docs: 生成实验报告、SRS与调研提纲，补充测试与缺陷记录
+* 0483443 docs: 添加 UML 建模、界面截图与测试记录
+* 06d797f test: 添加 80 项单元测试与集成测试
+* 5227704 feat: 实现认证、情景训练、评分与统计核心模块
+* 58e08a3 feat: 搭建 Flask 应用工厂与 SQLite 数据层
+* 8cd5100 chore: 初始化实验仓库并提交 Hello World
+  dev                a1af14e merge: 合并学习互动与激励功能到 dev（解决 app/schema/seed 冲突）
+  feature/engagement c11953a feat: 增加训练记录、错题本、收藏、评价、成就、排行、公告、证书与导出
+  feature/quiz       6448e08 feat: 增加反诈知识测验模块（随机抽题、判分、解析）
+* master             1e892e4 merge: 发布 v2.0，合并知识测验与学习互动功能

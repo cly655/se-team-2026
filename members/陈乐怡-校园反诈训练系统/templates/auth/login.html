@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}登录 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="form-card">
+    <h1>登录训练营</h1>
+    <p class="sub">用校园反诈情景模拟，练出“不轻信、不转账、不泄露”的条件反射。</p>
+    <form method="post">
+      <div class="field">
+        <label for="username">用户名</label>
+        <input id="username" name="username" autocomplete="username" required autofocus
+               placeholder="请输入用户名">
+      </div>
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required
+               placeholder="请输入密码">
+      </div>
+      <div class="form-actions">
+        <span class="form-hint">还没有账号？<a href="{{ url_for('auth.register_view') }}">立即注册</a></span>
+        <button class="btn btn-solid" type="submit">登录</button>
+      </div>
+    </form>
+
+    <div class="hero-demo" style="margin-top: 24px; display: block;">
+      <strong>演示账号</strong><br>
+      学生：student01 / Student@123　教师：teacher01 / Teacher@123<br>
+      管理员：admin / Admin@123　本人：2024102099 / Student@123
+    </div>
+  </div>
+
+  <aside class="auth-visual">
+    <div>
+      <div class="auth-eyebrow">CAMPUS ANTI-FRAUD</div>
+      <h2>别让骗子，<br>偷走你的第一反应。</h2>
+      <p>在安全的模拟对话里，练习识别话术、拒绝转账、及时求助。</p>
+    </div>
+    <div class="auth-peeps" aria-hidden="true">
+      <img class="auth-sticker as-1" src="{{ url_for('static', filename='img/stickers/sparkles.svg') }}" alt="">
+      <img class="auth-sticker as-2" src="{{ url_for('static', filename='img/stickers/heart.svg') }}" alt="">
+      <div class="auth-speech">同学，先停一下喵！</div>
+      <img src="{{ url_for('static', filename='img/characters/xiaohui.svg') }}" alt="">
+      <img class="peep-small" src="{{ url_for('static', filename='img/characters/student.svg') }}" alt="">
+    </div>
+  </aside>
+</div>
+{% endblock %}

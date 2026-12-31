@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}AI 话术检测实验室 · 校园反诈训练营{% endblock %}
+{% block content %}
+<style>
+  .lab-metrics { margin-bottom: 18px; }
+  .lab-metric strong { display: block; font-size: 24px; color: #e85d8a; margin: 4px 0; }
+  .lab-metric span { font-size: 12px; color: #9b7c8b; font-weight: 600; }
+  .lab-layout { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 18px; align-items: start; }
+  .lab-input textarea {
+    width: 100%; box-sizing: border-box; min-height: 190px; padding: 14px 16px;
+    border: 2px solid #ffdbe8; border-radius: 16px; font: inherit; line-height: 1.8;
+    color: #4b3a44; background: #fffafc; resize: vertical;
+  }
+  .lab-input textarea:focus { outline: none; border-color: #ff8fba; box-shadow: 0 0 0 4px rgba(255,143,186,.16); }
+  .lab-examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; font-size: 13px; color: #9b7c8b; }
+  .lab-result { min-height: 260px; }
+  .lab-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 220px; color: #9b7c8b; text-align: center; gap: 8px; }
+  .lab-placeholder img { width: 96px; }
+  .lab-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .risk-gauge { position: relative; width: 112px; height: 112px; flex: 0 0 112px; }
+  .risk-gauge svg { transform: rotate(-90deg); }
+  .risk-gauge .gauge-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 28px; color: #4b3a44; line-height: 1; }
+  .risk-gauge .gauge-num small { font-size: 11px; color: #9b7c8b; font-weight: 600; margin-top: 3px; }
+  .level-pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 13px; }
+  .level-high { background: #ffe0e4; color: #d9374c; }
+  .level-medium { background: #fff0d6; color: #c97a12; }
+  .level-low { background: #e7f4ff; color: #3577c9; }
+  .level-safe { background: #dff8ef; color: #2f9d80; }
+  .lab-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+  .lab-result h3 { margin: 18px 0 8px; font-size: 16px; }
+  .lab-grid2 h3 { margin-top: 0; }
+  .prob-row { display: grid; grid-template-columns: 108px 1fr 46px; gap: 8px; align-items: center; margin-bottom: 7px; font-size: 13px; }
+  .prob-track { height: 10px; background: #f6eef5; border-radius: 999px; overflow: hidden; }
+  .prob-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff9ec1, #ffcf7a); }
+  .tactic-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: #fff0f6; border: 1.5px solid #ffd0e2; color: #b43d67; font-size: 13px; font-weight: 700; margin: 0 6px 8px 0; }
+  .tactic-chip small { font-weight: 500; color: #9b7c8b; }
+  .highlight-box { background: #fffaf2; border: 2px dashed #ffd9a8; border-radius: 16px; padding: 14px 16px; line-height: 1.9; font-size: 14px; word-break: break-word; }
+  .scam-mark { background: #ffe08a; color: #7a4a00; padding: 1px 3px; border-radius: 5px; font-weight: 700; box-shadow: 0 0 0 1px #ffc94d inset; }
+  .similar-item { display: block; padding: 10px 12px; border: 1.5px solid #f2e4f0; border-radius: 14px; margin-bottom: 8px; text-decoration: none; color: inherit; background: #fffcfd; }
+  .similar-item:hover { border-color: #ffb7d4; box-shadow: 0 6px 16px rgba(255,143,186,.14); }
+  .similar-item strong { display: block; font-size: 14px; margin-bottom: 3px; }
+  .similar-item span { font-size: 12px; color: #9b7c8b; }
+  .similar-item p { margin: 5px 0 0; font-size: 13px; color: #665260; }
+  .advice-list { margin: 0; padding-left: 20px; line-height: 1.9; font-size: 14px; color: #554350; }
+  @media (max-width: 900px) { .lab-layout, .lab-grid2 { grid-template-columns: 1fr; } }
+</style>
+<div class="page-head">
+  <div>
+    <h1>AI 反诈话术检测实验室</h1>
+    <p>粘贴可疑短信、聊天记录或话术，本地模型实时识别诈骗类型、心理操控手法、风险等级与相似案例。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('main.knowledge_graph') }}">查看反诈知识图谱</a>
+</div>
+
+<div class="grid grid-4 lab-metrics">
+  <div class="card stat-card lab-metric"><span>模型验证集准确率</span><strong>{{ (metrics.accuracy * 100)|round(1) }}%</strong><span>宏平均 F1 {{ (metrics.macro_f1 * 100)|round(1) }}%</span></div>
+  <div class="card stat-card lab-metric"><span>训练 / 测试样本</span><strong>{{ metrics.train_samples }} / {{ metrics.test_samples }}</strong><span>总语料 {{ metrics.total_samples }} 条</span></div>
+  <div class="card stat-card lab-metric"><span>字符 n-gram 特征</span><strong>{{ metrics.features }}</strong><span>{{ metrics.classes }} 个分类（含正常消息）</span></div>
+  <div class="card stat-card lab-metric"><span>本地离线推理</span><strong>0 次外部请求</strong><span>TF-IDF + ComplementNB · 纯 Python 实现</span></div>
+</div>
+
+<div class="lab-layout">
+  <section class="card lab-input">
+    <div class="badge-row">
+      <span class="badge">可疑内容</span>
+      <span class="badge badge-gray">最多 2000 字</span>
+      <span class="badge badge-gray">模型训练于 {{ trained_at }}</span>
+    </div>
+    <textarea id="scamText" maxlength="2000" placeholder="粘贴短信、微信/QQ 聊天记录或任何让你觉得不对劲的话术……"></textarea>
+    <div class="lab-examples">
+      <span>试试示例：</span>
+      <button type="button" class="btn btn-outline btn-sm" data-example="【高薪兼职】关注公众号点赞视频一单返利10元，先垫付本金，完成后本金佣金一起返，添加客服领取任务。">刷单返利</button>
+      <button type="button" class="btn btn-outline btn-sm" data-example="您好，我是快递官方理赔客服，您的快递破损可以三倍赔付，请下载理赔助手并开启屏幕共享，把验证码发给我。">冒充客服</button>
+      <button type="button" class="btn btn-outline btn-sm" data-example="我是公安局陈警官，您的身份证涉嫌洗钱，请将资金转入安全账户自证清白，不得告诉任何人。">冒充公检法</button>
+      <button type="button" class="btn btn-outline btn-sm" data-example="同学你好，我是教务处老师，你有一笔助学金可以补录，先交200元材料费，把银行卡验证码发我。">资助诈骗</button>
+    </div>
+    <div class="hero-actions" style="align-items: center;">
+      <button id="detectBtn" class="btn btn-solid" type="button">开始 AI 检测</button>
+      <button id="clearBtn" class="btn btn-outline" type="button">清空</button>
+      <span id="detectHint" class="stat-note">本地离线模型，内容不会上传到外部服务器。</span>
+    </div>
+  </section>
+
+  <section class="card lab-result" id="resultPanel">
+    <div class="lab-placeholder" id="labPlaceholder">
+      <img src="{{ url_for('static', filename='img/characters/xiaohui.svg') }}" alt="">
+      <strong>把可疑内容贴进来，我来帮你分析喵！</strong>
+      <span>系统会识别诈骗类型、话术特征并高亮可疑片段。</span>
+    </div>
+    <div id="labResult" style="display: none;">
+      <div class="lab-head">
+        <div class="risk-gauge">
+          <svg width="112" height="112" viewBox="0 0 112 112">
+            <circle cx="56" cy="56" r="46" fill="none" stroke="#f4e7f1" stroke-width="11"></circle>
+            <circle id="riskCircle" cx="56" cy="56" r="46" fill="none" stroke="#ff7aa8" stroke-width="11" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"></circle>
+          </svg>
+          <div class="gauge-num"><span id="riskScore">0</span><small>风险分</small></div>
+        </div>
+        <div style="flex: 1; min-width: 200px;">
+          <span class="level-pill level-safe" id="riskLevel">安全</span>
+          <span class="badge badge-gray" id="scamProb" style="margin-left: 6px;"></span>
+          <p id="riskSummary" style="margin: 10px 0 0; line-height: 1.7; font-weight: 700; color: #4b3a44;"></p>
+        </div>
+      </div>
+      <div class="lab-grid2">
+        <div><h3>诈骗类型概率</h3><div id="typeBars"></div></div>
+        <div><h3>心理操控手法</h3><div id="tactics"></div></div>
+      </div>
+      <h3>可疑话术高亮</h3>
+      <div class="highlight-box" id="highlightBox"></div>
+      <h3>相似案例与知识</h3>
+      <div id="similarCases"></div>
+      <h3>处置建议</h3>
+      <ul class="advice-list" id="adviceList"></ul>
+    </div>
+    <div id="labError" class="flash flash-danger" style="display: none; margin-top: 12px;"></div>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='js/scam_lab.js') }}"></script>
+{% endblock %}

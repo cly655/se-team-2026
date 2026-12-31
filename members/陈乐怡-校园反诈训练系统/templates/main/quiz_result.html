@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}测验结果 · 校园反诈训练营{% endblock %}
+{% block content %}
+{% set type_names = {'single': '单选', 'multi': '多选', 'blank': '填空', 'free': '自由回答'} %}
+{% set cat_names = {'knowledge': '知识题', 'scenario': '情景题'} %}
+<div class="page-head">
+  <div>
+    <h1>测验结果</h1>
+    <p>本次全对 {{ result.correct }} / {{ result.total }} 题，得分 {{ result.score }} 分。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('quiz.quiz') }}">再测一次</a>
+</div>
+
+<div class="result-grid">
+  <section class="card score-card">
+    <div class="score-ring" style="--p: {{ result.score }};">
+      <div class="score-ring-inner">
+        <strong>{{ result.score }}</strong>
+        <span>测验得分</span>
+      </div>
+    </div>
+    <div class="result-level">{{ '掌握良好' if result.score >= 80 else '仍需复习' }}</div>
+    <div class="result-sub">全对 {{ result.correct }} 题 · 共 {{ result.total }} 题（单选 / 多选 / 填空 / 自由回答）</div>
+    <div class="grid grid-3" style="margin-top: 24px; gap: 10px; text-align: left;">
+      <div class="stat-card"><span class="stat-label">测验次数</span><span class="stat-value" style="font-size: 22px;">{{ stats.count }}</span></div>
+      <div class="stat-card"><span class="stat-label">最高分</span><span class="stat-value" style="font-size: 22px;">{{ stats.best }}</span></div>
+      <div class="stat-card"><span class="stat-label">平均分</span><span class="stat-value" style="font-size: 22px;">{{ stats.avg }}</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">逐题解析</h2>
+    <div class="review-list">
+      {% for item in result.details %}
+      <div class="review-item {{ '' if item.is_correct else 'risky' }}">
+        <span class="review-score">{{ '全对' if item.is_correct else '得分 ' ~ item.earned ~ '/' ~ item.points }}</span>
+        <div class="badge-row" style="margin-bottom: 8px;">
+          <span class="badge badge-gray">{{ type_names[item.question_type] }} · {{ cat_names[item.category] }}</span>
+          <span class="badge">{{ item.fraud_type }}</span>
+        </div>
+        <div class="review-title">{{ loop.index }}. {{ item.question }}</div>
+        {% if item.question_type in ('blank', 'free') %}
+          <div class="review-feedback">你的回答：{{ item.selected_text }}</div>
+          {% if item.question_type == 'free' %}
+          <div class="review-feedback" style="margin-top: 6px;">AI 语义评分：<strong>{{ item.ai_score }}</strong> / 100（折合 {{ item.earned }} / {{ item.points }} 分）</div>
+          <div class="review-feedback" style="margin-top: 6px;">AI 点评：{{ item.comment }}</div>
+          {% else %}
+          <div class="review-feedback" style="margin-top: 6px;">关键词评分：<strong>{{ item.earned }}</strong> / {{ item.points }} 分</div>
+          <div class="review-feedback" style="margin-top: 6px;">{{ item.comment }}</div>
+          {% endif %}
+          <div class="review-feedback" style="margin-top: 6px;">参考答案：{{ item.answer_text }}</div>
+        {% else %}
+          <div class="review-feedback">你的答案：{{ item.selected_text }}</div>
+          <div class="review-feedback">正确答案：{{ item.answer_text }}</div>
+        {% endif %}
+        <div class="review-feedback" style="margin-top: 6px;">解析：{{ item.analysis }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="hero-actions" style="margin-top: 22px;">
+      <a class="btn btn-solid" href="{{ url_for('quiz.quiz') }}">再测一次</a>
+      <a class="btn btn-outline" href="{{ url_for('main.knowledge') }}">复习知识库</a>
+      <a class="btn btn-outline" href="{{ url_for('main.stats') }}">查看训练统计</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

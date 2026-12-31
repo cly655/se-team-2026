@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}知识库维护 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>知识库维护</h1>
+    <p>新增反诈知识条目，学生端将同步展示。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">返回后台</a>
+</div>
+
+<div class="grid" style="grid-template-columns: 380px minmax(0, 1fr); align-items: start;">
+  <section class="card">
+    <h3 style="margin-top: 0;">新增知识条目</h3>
+    <form method="post">
+      <div class="field">
+        <label for="title">标题</label>
+        <input id="title" name="title" required placeholder="例如：冒充快递理赔诈骗">
+      </div>
+      <div class="field">
+        <label for="category">分类</label>
+        <select id="category" name="category">
+          <option>高发类型</option>
+          <option>校园周边</option>
+          <option>基础防护</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="content">内容</label>
+        <textarea id="content" name="content" rows="5" required placeholder="用简洁的语言说明骗局特征与防范要点"></textarea>
+      </div>
+      <button class="btn btn-solid" type="submit" style="width: 100%;">保存</button>
+    </form>
+  </section>
+
+  <section>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>分类</th><th>标题</th><th>内容</th></tr></thead>
+        <tbody>
+          {% for item in items %}
+          <tr><td><span class="badge badge-gray">{{ item.category }}</span></td><td>{{ item.title }}</td><td style="color: var(--muted);">{{ item.content }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

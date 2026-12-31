@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}错题本 · 校园反诈训练营{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>错题本 / 风险选择</h1>
+    <p>这里汇总你在训练中做出的高风险选择，建议逐条复习对应话术。</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('main.knowledge') }}">复习反诈知识</a>
+</div>
+
+{% if answers %}
+<div class="review-list">
+  {% for answer in answers %}
+  <div class="review-item risky">
+    <div class="review-title">{{ answer.option_text }}</div>
+    <div class="review-feedback">{{ answer.feedback }}</div>
+    <div class="meta-row" style="margin-top: 8px;">
+      <span>{{ answer.title }}</span>
+      <span>{{ answer.fraud_type }}</span>
+      <span>{{ answer.finished_at or answer.created_at }}</span>
+      <span>得分 {{ answer.score }} / 20</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">目前没有高风险选择，继续保持。</div>
+{% endif %}
+{% endblock %}

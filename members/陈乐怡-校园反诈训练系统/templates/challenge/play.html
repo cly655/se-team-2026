@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}{{ challenge.title }} · 情景挑战{% endblock %}
+{% block content %}
+<div class="sim-layout">
+  <section class="sim-stage">
+    <div class="phone-frame challenge-phone">
+      <div class="phone-status">
+        <span>09:41</span>
+        <span class="phone-status-right">{{ '困难模式 · 自适应对手 2.0' if is_adaptive else '普通模式 · AI 对抗中' }} · 第 {{ stage_no }} / {{ total_turns }} 轮</span>
+      </div>
+
+      <div class="sim-contact">
+        <div class="contact-avatar">
+          <img src="{{ url_for('static', filename='img/characters/' ~ avatar) }}" alt="对话角色">
+        </div>
+        <div class="contact-meta">
+          <strong>{{ challenge.contact }}</strong>
+          <span>{{ challenge.fraud_type }} · {{ '困难模式 · 自适应贝叶斯策略' if is_adaptive else '普通模式 · AI 话术模型' }}</span>
+        </div>
+        <span class="live-pill"><i></i>对方在线</span>
+      </div>
+
+      <div class="sim-progress">
+        <span>第 {{ stage_no }} 轮</span>
+        <div class="progress-track"><div class="progress-fill" style="width: {{ progress }}%;"></div></div>
+        <span>共 {{ total_turns }} 轮</span>
+      </div>
+
+      <div class="sim-chat challenge-chat" id="challengeChat">
+        {% for item in turns %}
+        <div class="bubble-row incoming">
+          <div class="bubble-avatar">
+            <img src="{{ url_for('static', filename='img/characters/' ~ avatar) }}" alt="">
+          </div>
+          <div class="bubble-wrap">
+            {% if loop.first %}<div class="speaker">{{ challenge.contact }}</div>{% endif %}
+            <div class="bubble-text">{{ item.ai_message }}</div>
+          </div>
+        </div>
+        <div class="bubble-row outgoing">
+          <div class="bubble-wrap">
+            <div class="bubble-text user-bubble">{{ item.user_reply }}</div>
+            {% if item.reply_kind == 'text' %}
+            <div class="ai-score-inline">
+              <span class="ai-score-badge">AI 评分 {{ item.evaluation.ai_score }}</span>
+              <span>{{ item.evaluation.comment }}</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="bubble-row incoming reaction-row">
+          <div class="bubble-avatar">
+            <img src="{{ url_for('static', filename='img/characters/' ~ avatar) }}" alt="">
+          </div>
+          <div class="bubble-wrap">
+            <div class="bubble-text ai-followup">{{ item.ai_followup }}</div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <div class="bubble-row incoming current">
+          <div class="bubble-avatar">
+            <img src="{{ url_for('static', filename='img/characters/' ~ avatar) }}" alt="">
+          </div>
+          <div class="bubble-wrap">
+            <div class="speaker">{{ challenge.contact }}</div>
+            <div class="bubble-text">{{ ai_message }}</div>
+          </div>
+        </div>
+        <div class="typing-row">
+          <span class="typing-dots"><i></i><i></i><i></i></span>
+          AI 正在观察你的反应…
+        </div>
+      </div>
+
+      <div class="reply-box challenge-reply">
+        <div class="reply-head">
+          <h2>你会怎么回应？</h2>
+          <span>没有标准答案，AI 会根据你的回复继续推进剧情</span>
+        </div>
+        <form method="post" action="{{ url_for('challenge.act', run_id=run.id) }}" class="option-list">
+          <input type="hidden" name="mode" value="choice">
+          {% for option in turn.choices %}
+          <button class="option-btn" type="submit" name="choice_id" value="{{ option.id }}">
+            <span class="option-letter">{{ 'ABC'[loop.index0] }}</span>
+            <span class="option-text">{{ option.text }}</span>
+            <span class="option-arrow" aria-hidden="true">→</span>
+          </button>
+          {% endfor %}
+        </form>
+
+        <form method="post" action="{{ url_for('challenge.act', run_id=run.id) }}" class="composer">
+          <input type="hidden" name="mode" value="text">
+          <label for="reply">或者，自己写一句回复（AI 语义评分，反套路 / 套话也会评分）</label>
+          <div class="composer-row">
+            <textarea id="reply" name="reply" rows="2" maxlength="200"
+                      placeholder="例如：我不太放心，先打电话核实一下；或者反过来试探：那你先把证件发我看看？"></textarea>
+            <button class="btn btn-outline" type="submit">让 AI 评分</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <aside class="sim-aside">
+    <div class="aside-card mascot-card">
+      <img class="aside-mascot" src="{{ url_for('static', filename='img/characters/xiaohui.svg') }}" alt="反诈小助手">
+      <div>
+        <h3>{{ challenge.title }}</h3>
+        <p>{{ challenge.tagline }}</p>
+      </div>
+    </div>
+
+    <div class="aside-card ai-state-card">
+      <h3>AI 局势面板</h3>
+      <p class="stat-note">数值会随你的每一句回复变化，结束后换算成综合得分。</p>
+      {% for row in state_rows %}
+      <div class="state-row">
+        <div class="state-head"><span>{{ row.label }}</span><strong>{{ row.value }}%</strong></div>
+        <div class="state-track"><div class="state-fill tone-{{ row.tone }}" style="width: {{ row.value }}%;"></div></div>
+        <span class="state-hint">{{ row.hint }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="aside-card">
+      <h3>玩法说明</h3>
+      <ul>
+        <li>对方的话术会根据你的回复动态变化，不会一上来就露馅。</li>
+        <li>选项没有绝对对错，但会让你更容易或更不容易受骗。</li>
+        <li>也可以自由输入一句话，由本地 AI 语义模型评分。</li>
+        <li>结束后按警惕、信任防线、信息保护、资金安全四个维度复盘。</li>
+      </ul>
+    </div>
+
+    {% if adaptive_panel %}
+    <div class="aside-card adaptive-card">
+      <h3>自适应对手 2.0 <span class="badge">在线</span></h3>
+      <p class="stat-note">贝叶斯信念追踪 + UCB 策略选择：对手会根据你的反应切换话术。</p>
+      <div class="adaptive-now">
+        <span>本轮策略</span>
+        <strong>{{ adaptive_panel.tactic_label }}</strong>
+      </div>
+      <p class="stat-note" style="margin: 4px 0 10px;">{{ adaptive_panel.explanation }}</p>
+      {% for row in adaptive_panel.rows %}
+      <div class="state-row {{ 'adaptive-current' if row.key == adaptive_panel.tactic else '' }}">
+        <div class="state-head"><span>{{ row.label }}</span><strong>{{ row.percent }}%</strong></div>
+        <div class="state-track"><div class="state-fill tone-lavender" style="width: {{ row.percent }}%;"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="aside-card">
+      <h3>本局信息</h3>
+      <div class="meta-row" style="flex-direction: column; gap: 6px;">
+        <span>情景编号：#{{ run.id }}</span>
+        <span>骗局类型：{{ challenge.fraud_type }}</span>
+        <span>难度：{{ challenge.difficulty }}</span>
+        <span>进度：{{ stage_no }} / {{ total_turns }} 轮</span>
+        <span>模式：{{ '困难模式 · 自适应对手 2.0' if is_adaptive else '普通模式 · 经典 AI 话术' }}</span>
+      </div>
+      <div class="hero-actions" style="margin-top: 12px;">
+        {% if is_adaptive %}
+        <a class="btn btn-outline btn-sm" href="{{ url_for('challenge.start_mode', mode='hard') }}">换一局困难模式</a>
+        {% else %}
+        <a class="btn btn-outline btn-sm" href="{{ url_for('challenge.start_mode', mode='hard') }}">挑战困难模式（自适应对手 2.0）</a>
+        {% endif %}
+        <a class="btn btn-outline btn-sm" href="{{ url_for('challenge.index') }}">切换模式</a>
+      </div>
+    </div>
+  </aside>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var chat = document.getElementById("challengeChat");
+    if (chat) { chat.scrollTop = chat.scrollHeight; }
+  });
+</script>
+{% endblock %}

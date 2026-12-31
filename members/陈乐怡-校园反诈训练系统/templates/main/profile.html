@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}个人中心 · 校园反诈训练营{% endblock %}
+{% block content %}
+{% set role_names = {'admin': '系统管理员', 'teacher': '教师', 'student': '学生'} %}
+{% set status_names = {'pending': '待审核', 'approved': '已通过', 'rejected': '已拒绝'} %}
+<div class="page-head">
+  <div>
+    <h1>个人中心</h1>
+    <p>完善个人信息；通过老师分享的班级码直接加入班级，或搜索班级提交申请。</p>
+  </div>
+  {% if current_user.role in ('teacher', 'admin') %}
+  <div class="hero-actions" style="margin: 0;">
+    <a class="btn btn-outline" href="{{ url_for('admin.classes') }}">{{ '我的班级' if current_user.role == 'teacher' else '全部班级' }}</a>
+    <a class="btn btn-outline" href="{{ url_for('admin.class_applications') }}">前往入班审批</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="result-grid">
+  <section class="card score-card" style="align-items: center; text-align: center;">
+    <div class="result-peep">
+      <img src="{{ url_for('static', filename='img/characters/' ~ ('teacher.svg' if profile.role == 'teacher' else ('security.svg' if profile.role == 'admin' else 'student.svg'))) }}" alt="">
+    </div>
+    <h2 style="margin: 8px 0 4px;">{{ profile.real_name }}</h2>
+    <div class="result-level">{{ role_names.get(profile.role, profile.role) }}</div>
+    <div class="result-sub">用户名：{{ profile.username }}</div>
+    <div class="badge-row" style="justify-content: center; margin-top: 12px;">
+      {% if profile.role == 'teacher' %}
+        {% if owned_classes %}
+        <span class="badge">负责班级：{{ owned_classes|join('、') }}</span>
+        {% else %}
+        <span class="badge badge-gray">尚未创建班级</span>
+        {% endif %}
+      {% elif profile.class_name %}
+      <span class="badge">已加入：{{ profile.class_name }}</span>
+      {% else %}
+      <span class="badge badge-gray">尚未加入班级</span>
+      {% endif %}
+      {% if profile.student_no %}<span class="badge badge-gray">学号/工号：{{ profile.student_no }}</span>{% endif %}
+    </div>
+    <p class="stat-note" style="margin-top: 16px; text-align: left;">填写的学号、专业和联系方式会展示在入班申请中，方便老师核对身份。</p>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">基本信息</h2>
+    <form method="post">
+      <input type="hidden" name="action" value="profile">
+      <div class="grid grid-2" style="gap: 14px;">
+        <div class="field">
+          <label for="username">用户名</label>
+          <input id="username" value="{{ profile.username }}" disabled>
+        </div>
+        <div class="field">
+          <label for="real_name">真实姓名 <span style="color: #e85d8a;">*</span></label>
+          <input id="real_name" name="real_name" value="{{ profile.real_name }}" required maxlength="20">
+        </div>
+        <div class="field">
+          <label for="student_no">学号 / 工号</label>
+          <input id="student_no" name="student_no" value="{{ profile.student_no or '' }}" placeholder="例如：2024102099" maxlength="20">
+        </div>
+        <div class="field">
+          <label for="major">专业 / 院系</label>
+          <input id="major" name="major" value="{{ profile.major or '' }}" placeholder="例如：网络空间安全" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="phone">手机号</label>
+          <input id="phone" name="phone" value="{{ profile.phone or '' }}" placeholder="11 位手机号" maxlength="11">
+        </div>
+        <div class="field">
+          <label for="email">邮箱</label>
+          <input id="email" name="email" type="email" value="{{ profile.email or '' }}" placeholder="例如：name@example.com" maxlength="60">
+        </div>
+      </div>
+      <div class="form-actions" style="margin-top: 10px;">
+        <span class="form-hint">用户名不可修改，其他信息可随时更新。</span>
+        <button class="btn btn-solid" type="submit">保存个人信息</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+{% if profile.role == 'student' %}
+<div class="section-title"><h2>申请加入班级</h2></div>
+{% if pending %}
+<section class="card" style="margin-bottom: 18px;">
+  <h3 style="margin-top: 0;">申请审核中</h3>
+  <p>你已提交加入 <strong>{{ pending.class_name }}</strong> 的申请，提交时间 {{ pending.created_at }}。</p>
+  {% if pending.reason %}<p class="stat-note">申请说明：{{ pending.reason }}</p>{% endif %}
+  <form method="post" style="margin-top: 12px;">
+    <input type="hidden" name="action" value="withdraw">
+    <input type="hidden" name="application_id" value="{{ pending.id }}">
+    <button class="btn btn-outline" type="submit">撤回申请</button>
+  </form>
+  <p class="stat-note" style="margin-top: 12px;">对应班级的老师同意后，你的班级会自动更新；如果被拒绝，可以重新申请其他班级，或直接使用班级码加入。</p>
+</section>
+{% endif %}
+
+<div class="result-grid">
+  <section class="card">
+    <h3 style="margin-top: 0;">方式一：输入班级码直接加入</h3>
+    <p class="stat-note" style="margin-bottom: 12px;">输入老师分享的 6 位班级码即可直接加入，无需等待审核；如果当前已在其他班级，将自动转入新班级。</p>
+    <form method="post">
+      <input type="hidden" name="action" value="join_code">
+      <div class="field">
+        <label for="class_code">班级码 <span style="color: #e85d8a;">*</span></label>
+        <input id="class_code" name="class_code" required maxlength="12" autocomplete="off"
+               placeholder="例如：BAN101" style="text-transform: uppercase; letter-spacing: 2px;">
+      </div>
+      <div class="form-actions">
+        <span class="form-hint">当前班级：{{ profile.class_name or '尚未加入班级' }}</span>
+        <button class="btn btn-solid" type="submit">使用班级码加入</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3 style="margin-top: 0;">方式二：搜索班级并提交申请</h3>
+    <form method="get" action="{{ url_for('main.profile') }}#class-list" style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 12px;">
+      <div class="field" style="flex: 1; min-width: 200px; margin: 0;">
+        <label for="q">搜索班级名称 / 班级码 / 教师姓名</label>
+        <input id="q" name="q" value="{{ keyword }}" placeholder="例如：1班、BAN101、赵老师" maxlength="30">
+      </div>
+      <button class="btn btn-outline" type="submit">搜索</button>
+      {% if keyword %}
+      <a class="btn btn-outline" href="{{ url_for('main.profile') }}#class-list">清空</a>
+      {% endif %}
+    </form>
+    <div id="class-list">
+    {% if classes %}
+      {% for item in classes %}
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+                  padding: 12px 14px; border-radius: 14px; border: 2px solid #ffe4ee; background: #fffafc; margin-bottom: 10px;">
+        <div>
+          <strong>{{ item.name }}</strong>
+          {% if profile.class_name == item.name %}<span class="badge badge-green">当前班级</span>{% endif %}
+          <div class="stat-note" style="margin: 4px 0 0;">
+            {{ item.teacher_name }} 老师 · {{ item.member_count }} 名学生{% if item.description %} · {{ item.description }}{% endif %}
+          </div>
+        </div>
+        {% if profile.class_name == item.name %}
+        <span class="badge">已加入</span>
+        {% else %}
+        <form method="post" style="margin: 0;">
+          <input type="hidden" name="action" value="apply">
+          <input type="hidden" name="class_name" value="{{ item.name }}">
+          <button class="btn btn-solid btn-sm" type="submit">申请加入</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="empty">
+      {% if keyword %}没有找到与「{{ keyword }}」匹配的班级，请检查名称或班级码。
+      {% else %}暂无可申请班级，请联系老师先创建班级。{% endif %}
+    </div>
+    {% endif %}
+    </div>
+  </section>
+</div>
+
+<div class="section-title"><h2>我的入班记录</h2></div>
+<section class="card">
+  {% if applications %}
+  <div class="table-wrap" style="box-shadow: none;">
+    <table>
+      <thead><tr><th>班级</th><th>状态</th><th>提交时间</th><th>审核信息</th></tr></thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td>{{ app.class_name }}</td>
+          <td>
+            <span class="badge {{ 'badge-amber' if app.status == 'pending' else ('badge-green' if app.status == 'approved' else 'badge-red') }}">
+              {{ status_names.get(app.status, app.status) }}
+            </span>
+          </td>
+          <td>{{ app.created_at }}</td>
+          <td>
+            {% if app.status == 'pending' %}
+            等待 {{ app.class_name }} 老师审核
+            {% else %}
+            {{ app.reviewer_name or '老师' }} · {{ app.reviewed_at or '' }}{% if app.review_note %} · {{ app.review_note }}{% endif %}
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">还没有入班记录，输入班级码或搜索班级开始加入吧。</div>
+  {% endif %}
+</section>
+{% else %}
+<div class="card" style="margin-top: 22px;">
+  <h3 style="margin-top: 0;">教师 / 管理员</h3>
+  {% if profile.role == 'teacher' %}
+  <p style="margin-bottom: 12px;">你可以在「我的班级」中创建班级并获取班级码邀请学生，在「入班审批」中查看并同意或拒绝学生的入班申请。</p>
+  <div class="hero-actions" style="margin: 0;">
+    <a class="btn btn-solid" href="{{ url_for('admin.classes') }}">前往我的班级</a>
+    <a class="btn btn-outline" href="{{ url_for('admin.class_applications') }}">前往入班审批</a>
+  </div>
+  {% else %}
+  <p style="margin-bottom: 12px;">你可以在「全部班级」中查看教师创建的班级，在「入班审批」中处理学生的入班申请。</p>
+  <div class="hero-actions" style="margin: 0;">
+    <a class="btn btn-solid" href="{{ url_for('admin.classes') }}">查看全部班级</a>
+    <a class="btn btn-outline" href="{{ url_for('admin.class_applications') }}">前往入班审批</a>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

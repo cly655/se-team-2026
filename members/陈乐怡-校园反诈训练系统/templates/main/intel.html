@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}反诈情报中心 · 校园反诈训练营{% endblock %}
+{% block content %}
+<style>
+  .intel-stats { margin-bottom: 18px; }
+  .intel-layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
+  .intel-form textarea { width: 100%; box-sizing: border-box; min-height: 150px; padding: 13px 15px; border: 2px solid #ffdbe8; border-radius: 16px; font: inherit; line-height: 1.8; background: #fffafc; color: #4b3a44; resize: vertical; }
+  .intel-form textarea:focus { outline: none; border-color: #ff8fba; box-shadow: 0 0 0 4px rgba(255,143,186,.16); }
+  .intel-card { border: 2px solid #f3e5ee; border-radius: 20px; padding: 16px 18px; background: #fffdfd; margin-bottom: 14px; }
+  .intel-card h3 { margin: 0 0 8px; font-size: 17px; color: #5c3b50; }
+  .intel-kw { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .intel-kw span { padding: 3px 10px; border-radius: 999px; background: #f5efff; color: #6b4aa0; font-size: 12px; font-weight: 700; }
+  .intel-example { margin: 10px 0 0; padding: 10px 12px; border-left: 4px solid #ffb8d1; border-radius: 0 12px 12px 0; background: #fff7fa; color: #6a5260; font-size: 13px; line-height: 1.7; }
+  .intel-timeline { display: flex; align-items: flex-end; gap: 10px; height: 96px; padding: 8px 4px 0; }
+  .intel-bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; font-size: 11px; color: #9b7c8b; }
+  .intel-bar i { display: block; width: 100%; max-width: 34px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #ffb3cf, #c7b3ff); min-height: 4px; }
+  @media (max-width: 900px) { .intel-layout { grid-template-columns: 1fr; } }
+</style>
+<div class="page-head">
+  <div>
+    <h1>反诈情报中心</h1>
+    <p>把你遇到的可疑短信、聊天记录提交上来：系统用 TF-IDF + KMeans 自动聚类发现新型话术，管理员审核后发布预警，并把标注样本加入模型做增量再训练。</p>
+  </div>
+  {% if current_user.role == 'admin' %}
+  <a class="btn btn-outline" href="{{ url_for('admin.intel_admin') }}">审核与模型迭代</a>
+  {% endif %}
+</div>
+
+<div class="grid grid-4 intel-stats">
+  <div class="card stat-card"><span class="stat-label">已审核情报</span><span class="stat-value">{{ data.approved_count }}</span><span class="stat-note">纳入聚类分析</span></div>
+  <div class="card stat-card"><span class="stat-label">发现话术聚类</span><span class="stat-value">{{ data.cluster_count }}</span><span class="stat-note">自动归纳类型与关键词</span></div>
+  <div class="card stat-card"><span class="stat-label">近 7 天新增</span><span class="stat-value">{{ data.recent_total }}</span><span class="stat-note">实时趋势</span></div>
+  <div class="card stat-card"><span class="stat-label">我的提交</span><span class="stat-value">{{ my_reports|length }}</span><span class="stat-note">待审核 {{ data.pending_count }} 条</span></div>
+</div>
+
+<div class="intel-layout">
+  <section class="card intel-form">
+    <h2 style="margin-top: 0;">提交可疑情报</h2>
+    <form method="post">
+      <textarea name="content" maxlength="1000" required placeholder="粘贴你收到的可疑短信、微信/QQ 消息或话术，例如：您好，您的快递破损可三倍理赔，请下载理赔助手并提供验证码……"></textarea>
+      <div class="form-actions" style="margin-top: 10px;">
+        <span class="form-hint">至少 8 个字，最多 1000 字；重复内容会自动拦截。</span>
+        <button class="btn btn-solid" type="submit">提交情报</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">近 7 天情报趋势</h2>
+    <div class="intel-timeline">
+      {% set max_count = (data.timeline | map(attribute='count') | max) if data.timeline else 0 %}
+      {% for item in data.timeline %}
+      <div class="intel-bar">
+        <strong>{{ item.count }}</strong>
+        <i style="height: {{ (item.count / (max_count if max_count else 1) * 62)|round|int + 4 }}px;"></i>
+        <span>{{ item.date }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="stat-note" style="margin: 10px 0 0;">管理员审核通过后，情报进入聚类池；当同一类话术反复出现，会被自动归纳成“新型话术预警”。</p>
+  </section>
+</div>
+
+<div class="section-title"><h2>新型话术预警（无监督聚类发现）</h2><span class="stat-note">每次刷新自动重新聚类</span></div>
+{% if data.clusters %}
+<div class="grid grid-2">
+  {% for cluster in data.clusters %}
+  <article class="intel-card">
+    <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: flex-start;">
+      <h3>{{ cluster.title }}</h3>
+      <div class="badge-row" style="margin: 0;">
+        <span class="badge">{{ cluster.fraud_type_guess }}</span>
+        <span class="badge badge-gray">{{ cluster.size }} 条情报</span>
+        {% if cluster.recent7 %}<span class="badge badge-amber">近 7 天 {{ cluster.recent7 }} 条</span>{% endif %}
+      </div>
+    </div>
+    <div class="intel-kw">
+      {% for kw in cluster.keywords %}<span># {{ kw }}</span>{% endfor %}
+    </div>
+    {% if cluster.tactics %}
+    <p class="stat-note" style="margin: 6px 0;">识别到的操控手法：{{ cluster.tactics|join('、') }}</p>
+    {% endif %}
+    {% for example in cluster.examples %}
+    <blockquote class="intel-example">“{{ example.content }}” <span class="stat-note">— {{ example.submitter }} · {{ example.created_at }}</span></blockquote>
+    {% endfor %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">还没有已审核通过的情报。提交一条可疑短信，或等管理员审核后即可看到自动聚类结果。</div>
+{% endif %}
+
+<div class="section-title"><h2>我的提交记录</h2></div>
+<section class="card">
+  {% if my_reports %}
+  <div class="table-wrap" style="box-shadow: none;">
+    <table>
+      <thead><tr><th>内容</th><th>状态</th><th>审核结果</th><th>提交时间</th></tr></thead>
+      <tbody>
+        {% for item in my_reports %}
+        <tr>
+          <td style="max-width: 420px;">{{ item.content[:80] }}{% if item.content|length > 80 %}…{% endif %}</td>
+          <td><span class="badge {{ 'badge-amber' if item.status == 'pending' else ('badge-green' if item.status == 'approved' else 'badge-red') }}">{{ {'pending': '待审核', 'approved': '已通过', 'rejected': '已驳回'}.get(item.status, item.status) }}</span></td>
+          <td>{{ item.label or '—' }}{% if item.review_note %} · {{ item.review_note }}{% endif %}</td>
+          <td>{{ item.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">你还没有提交过情报。</div>
+  {% endif %}
+</section>
+{% endblock %}

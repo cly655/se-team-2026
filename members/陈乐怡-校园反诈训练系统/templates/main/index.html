@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}首页 · 校园反诈训练营{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-main">
+    <div class="hero-eyebrow">CAMPUS ANTI-FRAUD TRAINING</div>
+    <h1>在情景里“被骗”一次，<br>在现实里少一次损失。</h1>
+    <p>面向大学生的反诈情景模拟与训练系统。通过分支剧情还原刷单、冒充客服、冒充公检法、校园贷等真实骗局，让你在安全环境中练习识别与处置。</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('main.scenarios') }}">开始情景训练</a>
+      <a class="btn btn-ghost" href="{{ url_for('main.knowledge') }}">学习反诈知识</a>
+    </div>
+    <div class="hero-characters" aria-hidden="true">
+      <img class="hero-sticker hs-1" src="{{ url_for('static', filename='img/stickers/sparkles.svg') }}" alt="">
+      <img class="hero-sticker hs-2" src="{{ url_for('static', filename='img/stickers/heart.svg') }}" alt="">
+      <img class="hero-sticker hs-3" src="{{ url_for('static', filename='img/stickers/paw.svg') }}" alt="">
+      <div class="char-bubble">先别转账喵！</div>
+      <img class="char-main" src="{{ url_for('static', filename='img/characters/xiaohui.svg') }}" alt="">
+      <img class="char-side" src="{{ url_for('static', filename='img/characters/student.svg') }}" alt="">
+    </div>
+  </div>
+  <aside class="hero-side">
+    <img class="profile-peep" src="{{ url_for('static', filename='img/characters/student.svg') }}" alt="">
+    <h3>{{ current_user.real_name }} 的训练档案</h3>
+    <div>
+      <div class="big-score">{{ personal.avg }}<small> 分</small></div>
+      <div class="stat-note">平均成绩 · 已完成 {{ personal.total }} 次训练</div>
+    </div>
+    <div class="grid grid-3" style="gap: 10px;">
+      <div class="stat-card">
+        <span class="stat-label">训练次数</span>
+        <span class="stat-value" style="font-size: 22px;">{{ personal.total }}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">最高分</span>
+        <span class="stat-value" style="font-size: 22px;">{{ personal.best }}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">高风险选择</span>
+        <span class="stat-value" style="font-size: 22px;">{{ personal.risky_total }}</span>
+      </div>
+    </div>
+    <a class="btn btn-outline" href="{{ url_for('main.stats') }}">查看完整训练报告</a>
+  </aside>
+</section>
+
+{% if announcements %}
+<div class="announcement-bar">
+  <strong>公告</strong>
+  <span>{{ announcements[0].title }}：{{ announcements[0].content }}</span>
+  <a href="{{ url_for('learning.announcements') }}" style="margin-left: auto; white-space: nowrap;">全部公告 →</a>
+</div>
+{% endif %}
+
+<div class="quick-grid">
+  <a class="quick-card challenge-quick quick-practice" href="{{ url_for('challenge.index') }}"><strong>情景挑战</strong><span>普通模式 / 困难模式（自适应对手 2.0）· 剧本随机匹配</span></a>
+  <a class="quick-card quick-practice" href="{{ url_for('quiz.quiz') }}"><strong>知识测验</strong><span>10 题四部分：单选 / 多选 / 填空 / 自由回答</span></a>
+  <a class="quick-card quick-practice" href="{{ url_for('learning.material_gallery') }}"><strong>素材共创工坊</strong><span>上传反诈素材自动提取标签，一键打包活动素材</span></a>
+  <a class="quick-card quick-ai" href="{{ url_for('main.scam_lab') }}"><strong>AI 话术检测</strong><span>粘贴可疑短信，本地模型识别诈骗类型与操控手法</span></a>
+  <a class="quick-card quick-ai" href="{{ url_for('main.url_lab') }}"><strong>钓鱼链接检测</strong><span>URL 特征 + 仿冒域名相似度，输出风险归因</span></a>
+  <a class="quick-card quick-ai" href="{{ url_for('learning.intel_center') }}"><strong>反诈情报中心</strong><span>众包可疑短信，TF-IDF + KMeans 聚类发现新型话术</span></a>
+  <a class="quick-card quick-personal" href="{{ url_for('learning.history') }}"><strong>训练记录</strong><span>继续未完成训练，查看历史成绩</span></a>
+  <a class="quick-card quick-personal" href="{{ url_for('learning.review') }}"><strong>错题本</strong><span>复盘高风险选择，避免再次踩坑</span></a>
+  <a class="quick-card quick-personal" href="{{ url_for('main.knowledge_graph') }}"><strong>反诈知识图谱</strong><span>拖拽探索 12 类骗局与核心话术的关联网络</span></a>
+  <a class="quick-card quick-personal" href="{{ url_for('learning.learning_path_view') }}"><strong>个性化学习路径</strong><span>BKT 知识追踪掌握度雷达与下一步推荐</span></a>
+  <a class="quick-card quick-personal" href="{{ url_for('learning.achievements_view') }}"><strong>成就徽章</strong><span>解锁徽章，查看学习证书资格</span></a>
+  <a class="quick-card quick-personal" href="{{ url_for('learning.leaderboard_view') }}"><strong>班级排行</strong><span>看看你在班级中的训练表现</span></a>
+</div>
+
+{% if recommended %}
+<div class="section-title">
+  <h2>为你推荐</h2>
+  <a href="{{ url_for('main.scenarios') }}">更多情景 →</a>
+</div>
+<article class="scenario-card" style="max-width: 760px;">
+  {% set rec_peep = 'police.svg' if '公检法' in recommended.fraud_type or '贷' in recommended.fraud_type else 'kefu.svg' %}
+  {% set rec_thumb = 'thumb-police' if '公检法' in recommended.fraud_type else ('thumb-loan' if '贷' in recommended.fraud_type else 'thumb-scam') %}
+  <div class="scenario-thumb {{ rec_thumb }}">
+    <img src="{{ url_for('static', filename='img/characters/' ~ rec_peep) }}" alt="">
+  </div>
+  <div class="badge-row">
+    <span class="badge">优先训练</span>
+    <span class="badge badge-gray">{{ recommended.fraud_type }}</span>
+    <span class="badge badge-gray">{{ recommended.difficulty }}</span>
+  </div>
+  <h3>{{ recommended.title }}</h3>
+  <p>{{ recommended.description }}</p>
+  <div class="meta-row">
+    <span class="stars">{{ '★' * ((recommended.rating_avg or 0)|round|int) }}{{ '☆' * (5 - ((recommended.rating_avg or 0)|round|int)) }}</span>
+    <span>{{ recommended.rating_avg or 0 }} 分（{{ recommended.rating_count }} 人评价）</span>
+  </div>
+  <a class="btn btn-solid" href="{{ url_for('main.scenario_detail', scenario_id=recommended.id) }}">进入情景</a>
+</article>
+{% endif %}
+
+<div class="section-title">
+  <h2>推荐情景</h2>
+  <a href="{{ url_for('main.scenarios') }}">查看全部 →</a>
+</div>
+<div class="cards">
+  {% for scenario in scenarios %}
+  <article class="scenario-card">
+    {% set card_peep = 'police.svg' if '公检法' in scenario.fraud_type or '贷' in scenario.fraud_type else 'kefu.svg' %}
+    {% set card_thumb = 'thumb-police' if '公检法' in scenario.fraud_type else ('thumb-loan' if '贷' in scenario.fraud_type else 'thumb-scam') %}
+    <div class="scenario-thumb {{ card_thumb }}">
+      <img src="{{ url_for('static', filename='img/characters/' ~ card_peep) }}" alt="">
+    </div>
+    <div class="badge-row">
+      <span class="badge">{{ scenario.fraud_type }}</span>
+      <span class="badge badge-gray">{{ scenario.difficulty }}</span>
+    </div>
+    <h3>{{ scenario.title }}</h3>
+    <p>{{ scenario.description }}</p>
+    <div class="meta-row">
+      <span>{{ scenario.training_count }} 人训练过</span>
+      <span class="stars">{{ '★' * ((scenario.rating_avg or 0)|round|int) }}{{ '☆' * (5 - ((scenario.rating_avg or 0)|round|int)) }}</span>
+    </div>
+    <a class="btn btn-outline" href="{{ url_for('main.scenario_detail', scenario_id=scenario.id) }}">进入情景</a>
+  </article>
+  {% else %}
+  <div class="empty">暂无上架的情景，请联系管理员。</div>
+  {% endfor %}
+</div>
+
+<div class="section-title">
+  <h2>反诈知识速览</h2>
+  <a href="{{ url_for('main.knowledge') }}">进入知识库 →</a>
+</div>
+<div class="cards">
+  {% for item in knowledge %}
+  <article class="card knowledge-card">
+    <div class="badge-row" style="margin-bottom: 10px;">
+      <span class="badge badge-green">{{ item.category }}</span>
+    </div>
+    <details>
+      <summary>{{ item.title }}</summary>
+      <p>{{ item.content }}</p>
+    </details>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

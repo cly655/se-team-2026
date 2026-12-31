@@ -1,0 +1,747 @@
+{
+  "generated_at": "2026-12-21 22:24:40",
+  "environment": {
+    "python": "3.13.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "database": "isolated temp SQLite (copy of schema + seed)"
+  },
+  "summary": {
+    "checks_total": 14,
+    "passed": 14,
+    "failed": 0,
+    "page_routes_checked": 105,
+    "page_routes_failed": 0
+  },
+  "checks": [
+    {
+      "feature": "认证与账户",
+      "name": "注册/登录/个人中心",
+      "status": "PASS",
+      "detail": "注册 → 登录 → 首页 → 个人中心 → 退出 正常",
+      "seconds": 0.568
+    },
+    {
+      "feature": "页面巡检",
+      "name": "全站匿名可访问页面巡检（学生/教师/管理员）",
+      "status": "PASS",
+      "detail": "巡检 105 个页面路由，失败 0 个",
+      "seconds": 0.0
+    },
+    {
+      "feature": "情景挑战",
+      "name": "普通 / 困难模式选择页",
+      "status": "PASS",
+      "detail": "模式选择页包含普通模式 / 困难模式卡片与统计",
+      "seconds": 0.003
+    },
+    {
+      "feature": "情景挑战",
+      "name": "普通模式完整 6 轮对局",
+      "status": "PASS",
+      "detail": "完成 6 轮 normal 模式对局并生成复盘",
+      "seconds": 0.38
+    },
+    {
+      "feature": "情景挑战",
+      "name": "困难模式（自适应对手 2.0）完整 6 轮对局",
+      "status": "PASS",
+      "detail": "完成 6 轮 hard 模式对局并生成复盘",
+      "seconds": 0.323
+    },
+    {
+      "feature": "AI 工具",
+      "name": "AI 话术检测模型与可解释接口",
+      "status": "PASS",
+      "detail": "公检法话术风险分 75（高危），命中 2 个操控标签、3 个相似案例",
+      "seconds": 0.021
+    },
+    {
+      "feature": "AI 工具",
+      "name": "钓鱼链接 / 仿冒域名检测接口",
+      "status": "PASS",
+      "detail": "仿冒教务链接风险分 95（高危），识别仿冒「暨南大学」",
+      "seconds": 0.002
+    },
+    {
+      "feature": "AI 工具",
+      "name": "本地 RAG 问答（咨询/紧急/检测/护栏/拒答）",
+      "status": "PASS",
+      "detail": "意图路由全部通过：consult✓、emergency✓、scam_check✓、blocked✓、fallback✓",
+      "seconds": 0.077
+    },
+    {
+      "feature": "AI 工具",
+      "name": "知识图谱与 BKT 学习路径",
+      "status": "PASS",
+      "detail": "知识图谱 55 节点 / 194 关系；学习路径 12 类掌握度与 5 步推荐",
+      "seconds": 0.019
+    },
+    {
+      "feature": "众包情报",
+      "name": "情报提交 → 管理员审核 → 聚类 → 模型增量再训练",
+      "status": "PASS",
+      "detail": "录用 6 条情报 → 聚成 2 类（任务 · 佣金 · 刷单 等） → 增量训练 v2，验证集准确率 78.16%，宏 F1 77.98%",
+      "seconds": 3.771
+    },
+    {
+      "feature": "众包情报",
+      "name": "情报中心与管理员审核页面",
+      "status": "PASS",
+      "detail": "学生情报页与管理员审核/模型版本页均正常渲染",
+      "seconds": 0.028
+    },
+    {
+      "feature": "素材工坊",
+      "name": "素材上传 / 审核 / 分组 / 下载打包",
+      "status": "PASS",
+      "detail": "上传海报/贴纸 → 教师审核 → 分组筛选 → ZIP 素材包（3 个条目）",
+      "seconds": 0.3
+    },
+    {
+      "feature": "素材工坊",
+      "name": "创作工坊页面与作品保存接口",
+      "status": "PASS",
+      "detail": "创作工坊页面加载正常；画布导出保存为待审核海报素材成功",
+      "seconds": 0.015
+    },
+    {
+      "feature": "管理后台",
+      "name": "教师数据驾驶舱与管理员后台",
+      "status": "PASS",
+      "detail": "管理员/教师数据驾驶舱与后台快捷入口均正常",
+      "seconds": 0.019
+    }
+  ],
+  "page_checks": [
+    {
+      "role": "student",
+      "path": "/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/achievements",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/announcements",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/api/health",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/api/knowledge",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/api/scenarios",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/api/stats/summary",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/auth/login",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/auth/register",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/certificate",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/challenge/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/challenge/adaptive",
+      "status": 302,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/favorites",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/intel",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/knowledge",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/knowledge-graph",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/leaderboard",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/learning-path",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/materials",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/materials/pack",
+      "status": 302,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/materials/studio",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/profile",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/quiz",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/review",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/scam-lab",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/scenarios",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/stats",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/stats/export",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/training/history",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "student",
+      "path": "/url-lab",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/achievements",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/admin/class-applications",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/admin/classes",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/admin/cockpit",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/admin/materials",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/announcements",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/api/health",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/api/knowledge",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/api/scenarios",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/api/stats/summary",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/auth/login",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/auth/register",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/certificate",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/challenge/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/challenge/adaptive",
+      "status": 302,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/favorites",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/intel",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/knowledge",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/knowledge-graph",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/leaderboard",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/learning-path",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/materials",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/materials/pack",
+      "status": 302,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/materials/studio",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/profile",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/quiz",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/review",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/scam-lab",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/scenarios",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/stats",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/stats/export",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/training/history",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "path": "/url-lab",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/achievements",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/admin/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/admin/announcements",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/admin/class-applications",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/admin/cockpit",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/admin/intel",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/admin/knowledge",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/admin/materials",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/admin/reviews",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/admin/scenarios",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/announcements",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/api/health",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/api/knowledge",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/api/scenarios",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/api/stats/summary",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/auth/login",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/auth/register",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/certificate",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/challenge/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/challenge/adaptive",
+      "status": 302,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/favorites",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/intel",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/knowledge",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/knowledge-graph",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/leaderboard",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/learning-path",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/materials",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/materials/pack",
+      "status": 302,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/materials/studio",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/profile",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/quiz",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/review",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/scam-lab",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/scenarios",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/stats",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/stats/export",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/training/history",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "path": "/url-lab",
+      "status": 200,
+      "ok": true
+    }
+  ]
+}
